@@ -2,6 +2,27 @@
 
 Mudanças por versão, da mais nova para a mais antiga, no nível do produto. As datas são as da publicação ou da verificação registradas no registro interno de verificação e no histórico git; "data não registrada" marca versões sem data em nenhuma fonte. Versões sem registro não aparecem.
 
+## 1.39.1 — 2026-12-08
+
+A connector fix and test portability, both found by the first run of the public CI on an Ubuntu runner. The server,
+the schema (12) and the protocol do not change; the served connector (`/client.mjs`) does.
+
+### Fixed
+
+- Connector (receivers and the installers' file lock): on exit, a process removed the lock file if the path still had
+  the same device and inode it created. On ext4, a lock that another process recreated right after an `unlink` often
+  gets the same inode number, so the exit could remove that other process's lock and let two receivers run on the same
+  target. The exit now also requires the same content it wrote; takeovers of orphan locks and the cleanup of inert lock
+  files already compared both.
+
+### Tests
+
+- The operation tests no longer use the Node that runs the suite as `SMARTME_NODE` when it sits under one of the
+  sandbox's fixed masks (on GitHub runners it is in `/opt/hostedtoolcache`, and the renderer rightly refuses a binary
+  that the unit would hide); they pick the first `node` of the system outside the masks.
+- The host check test uses the group of the `nobody` user by its name on each family (`nobody` on RHEL, `nogroup` on
+  Debian and Ubuntu).
+
 ## 1.39.0 — 2026-12-08
 
 1.39 no longer reads the 1.37 names (startme.sh). Behavior, protocol, permissions and the schema (12) do not change.

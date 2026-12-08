@@ -401,7 +401,7 @@ Desinstalar: pare e desative `smartme-agent@*`, `smartme`, `smartme-backup.timer
 ## Verificação
 
 ```bash
-curl -fsS https://SEU-SMARTME/healthz            # {"ok":true,"service":"smartme","version":"1.39.0","schema_version":12,...,"features":[...]}
+curl -fsS https://SEU-SMARTME/healthz            # {"ok":true,"service":"smartme","version":"1.39.1","schema_version":12,...,"features":[...]}
 curl -fsS https://SEU-SMARTME/.well-known/smartme.json | head -c 400
 systemctl status smartme smartme-agent@codex smartme-backup.timer
 systemctl show smartme.service -p RestartPreventExitStatus      # 78

@@ -23,6 +23,7 @@ import {
 } from '../deploy/render.mjs';
 import { rootHome } from '../deploy/passwd.mjs';
 import { realHost } from './host-marks.mjs';
+import { unitNode } from './unit-node.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const script = join(root, 'deploy/render.mjs');
@@ -49,7 +50,7 @@ const synthetic = {
   SMARTME_USER: 'smartme-svc',
   SMARTME_GROUP: 'www-data',
   SMARTME_PROXY_GROUP: 'nginx',
-  SMARTME_NODE: process.execPath,
+  SMARTME_NODE: unitNode,
   SMARTME_BACKUP_DIR: '/var/backups/smartme-teste',
   SMARTME_WORKERS: 'claude,codex',
   SMARTME_AGENT_USER: 'smartme-worker',
@@ -91,7 +92,7 @@ test('render: smartme.env sintético produz as unidades e o nginx.conf com os va
   assert.match(files['smartme.service'], /^Environment=SMARTME_SOCKET=\/home\/smartme-teste\/run\/smartme\.sock$/m);
   assert.match(
     files['smartme.service'],
-    new RegExp(`^ExecStart=${process.execPath} /home/smartme-teste/server\\.mjs$`, 'm'),
+    new RegExp(`^ExecStart=${escape(unitNode)} /home/smartme-teste/server\\.mjs$`, 'm'),
   );
   assert.match(files['smartme.service'], /^RestartPreventExitStatus=78$/m);
   // 1.13: orçamento da poda inicial (padrão) e espera do encerramento com o lote em curso.
@@ -340,8 +341,8 @@ test('render: variável faltando ou inválida falha com mensagem que a nomeia, s
       /SMARTME_EXTRA_MASKS: \/var\/backups esconderia SMARTME_BACKUP_DIR/,
     ],
     [
-      { ...synthetic, SMARTME_EXTRA_MASKS: dirname(process.execPath) },
-      new RegExp(`SMARTME_EXTRA_MASKS: ${escape(dirname(process.execPath))} esconderia SMARTME_NODE`),
+      { ...synthetic, SMARTME_EXTRA_MASKS: dirname(unitNode) },
+      new RegExp(`SMARTME_EXTRA_MASKS: ${escape(dirname(unitNode))} esconderia SMARTME_NODE`),
     ],
     // Nem o que as unidades usam (bibliotecas, DNS, TLS), nem as pastas do CLI montadas da home do worker.
     [{ ...synthetic, SMARTME_EXTRA_MASKS: '/usr/lib64' }, /SMARTME_EXTRA_MASKS: \/usr\/lib64 esconderia \/usr\/lib64/],
@@ -681,6 +682,9 @@ test('render: sem padrão root no receptor; /lib64 por link e cada nome de cifra
   // "-v" sem "--" seria uma opção do openssl e passaria.
   assert.match(cipherSyntaxProblem('-v') ?? '', /não reconhece/);
   // checkHost confere as cifras: o resto existe neste host (contas e grupos de sistema, diretórios temporários).
+  // O grupo do usuário nobody se chama "nobody" na família RHEL e "nogroup" na Debian.
+  const nobodyGroup =
+    ['nobody', 'nogroup'].find(group => spawnSync('getent', ['group', group]).status === 0) ?? 'nobody';
   const dir = mkdtempSync(join(tmpdir(), 'smartme-ops-render-host-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const vars = {
@@ -689,8 +693,8 @@ test('render: sem padrão root no receptor; /lib64 por link e cada nome de cifra
     SMARTME_WORKERS: 'claude,codex',
     SMARTME_AGENT_USER: 'nobody',
     SMARTME_GROUP: 'root',
-    SMARTME_PROXY_GROUP: 'nobody',
-    SMARTME_AGENT_GROUP: 'nobody',
+    SMARTME_PROXY_GROUP: nobodyGroup,
+    SMARTME_AGENT_GROUP: nobodyGroup,
   };
   assert.doesNotThrow(() => checkHost({ ...vars, SMARTME_SSL_CIPHERS: 'HIGH' }));
   assert.throws(

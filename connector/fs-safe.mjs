@@ -76,14 +76,18 @@ export function writePrivateText(
 // para remoção manual. Só removemos o lock que este processo criou.
 export function withFileLock(lockPath, body) {
   const lock = acquireLock(lockPath);
-  return runWithCleanup(body, () => releaseIfOwned(lockPath, lock.info));
+  return runWithCleanup(body, () => releaseIfOwned(lockPath, lock.info, lockRecordText()));
 }
-// Remove o lock só se o caminho ainda aponta para o arquivo que este processo criou (mesmo
-// dev/ino): um lock recriado por outro processo depois do nosso fica intacto.
-function releaseIfOwned(path, created) {
+// Remove o lock só se o caminho ainda aponta para o arquivo que este processo criou ou observou: mesmo
+// dev/ino e o mesmo texto. O inode sozinho não basta: no ext4 um arquivo criado logo depois de um
+// unlink costuma receber o mesmo número, e o lock que outro processo recriou passaria por nosso (1.39.1).
+// Sem `text` só na escrita do nosso lock que acabou de falhar, quando o conteúdo é desconhecido.
+function releaseIfOwned(path, created, text) {
   try {
     const current = lstatSync(path);
-    if (current.dev === created.dev && current.ino === created.ino) unlinkSync(path);
+    if (current.dev !== created.dev || current.ino !== created.ino) return;
+    if (text !== undefined && readLockFile(path)?.text !== text) return;
+    unlinkSync(path);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
@@ -292,7 +296,7 @@ function takeRecoveryGuard(lockPath, observed, verdict) {
     if (info) return { path, info, abandoned };
     const holder = readLockFile(path);
     if (!holder?.info || !judgeLock(holder).dead) lockBusy(lockPath, { ...verdict, reason: 'recovery_in_progress' });
-    abandoned.push({ path, info: holder.info });
+    abandoned.push({ path, info: holder.info, text: holder.text });
   }
   lockBusy(lockPath, { ...verdict, reason: 'unverifiable' });
 }
@@ -333,14 +337,14 @@ function recoverLock(lockPath, observed) {
     const info = replaceLockFile(lockPath);
     for (const stale of guard.abandoned)
       try {
-        releaseIfOwned(stale.path, stale.info);
+        releaseIfOwned(stale.path, stale.info, stale.text);
       } catch {
         // Vaga abandonada que fica: inerte, aquele lock órfão já não existe.
       }
     return { info, recovered: { lock_file: lockPath, previous_pid: verdict.pid, reason: again.dead } };
   } finally {
     try {
-      releaseIfOwned(guard.path, guard.info);
+      releaseIfOwned(guard.path, guard.info, lockRecordText());
     } catch {
       // Trava nossa que sobra: quando este processo sair, a próxima vaga a contorna.
     }
@@ -412,7 +416,7 @@ function sweepInertLockFiles(lockPath) {
       entry = readLockFile(path);
     if (!entry?.info || !judgeLock(entry).dead) continue;
     try {
-      releaseIfOwned(path, entry.info);
+      releaseIfOwned(path, entry.info, entry.text);
     } catch {
       // Fica para a próxima vez.
     }
@@ -448,7 +452,7 @@ export function inspectReceiverLock(lockPath) {
   };
 }
 export async function releaseReceiverLock(lock) {
-  releaseIfOwned(lock.path, lock.info);
+  releaseIfOwned(lock.path, lock.info, lockRecordText());
 }
 
 export function checkedLocalDirectory(directory, { privateOnly = false } = {}) {

@@ -1,6 +1,6 @@
-# smartme.sh 1.39.0: arquitetura atual
+# smartme.sh 1.39.1: arquitetura atual
 
-Descrição do código como está na 1.39.0 (esquema 12). A fonte da verdade é o código: `server.mjs`, `src/`,
+Descrição do código como está na 1.39.1 (esquema 12). A fonte da verdade é o código: `server.mjs`, `src/`,
 `connector/`, `panel/`, `scripts/`, `deploy/`, `tools/` e `tests/`. O plano que levou a esta forma, as pendências e o registro
 de verificação ficam em documentos internos do projeto; a instalação e a operação estão em `INSTALL.md` e
 `SECURITY.md`. Este documento não cita a
@@ -866,7 +866,7 @@ de coluna 0 e nome de nível superior repetido, e valida com `node --check`; `--
 - **Estado privado** (`core.mjs`, `fs-safe.mjs`, `cursor.mjs`): `statePath`/`readState`/`createState` com
   `isPrivateFile` (0600, dono atual, um link), `readNoFollow`, `writePrivateJson`, `writeSynced`, `guardedReplace`
   (substituição com inspeção e backup), lock síncrono `withFileLock` e lock de receptor
-  `acquireReceiverLock`/`releaseReceiverLock` (remoção só se `dev`/`ino` conferem). O lock de receptor (versão 2)
+  `acquireReceiverLock`/`releaseReceiverLock` (remoção só se `dev`/`ino` e o texto conferem; desde a 1.39.1 o texto também, porque no ext4 o lock recriado por outro processo costuma reaproveitar o inode). O lock de receptor (versão 2)
   registra pid, hostname, `machine_id` (`/etc/machine-id` ou `/var/lib/dbus/machine-id`) e, no Linux, hora de início
   (campo 22 de `/proc/PID/stat`), `boot_id` e os espaços de PID e de tempo. O reinício retoma um lock órfão só com
   prova de que o dono morreu (`pid_gone`, `pid_reused`, `rebooted`; versão 1 só por `pid_gone`). `rebooted` exige o

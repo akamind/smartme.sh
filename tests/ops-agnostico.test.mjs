@@ -10,6 +10,7 @@ import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RenderError, render, resolveVariables, templatesFor } from '../deploy/render.mjs';
+import { unitNode } from './unit-node.mjs';
 
 const deployDir = fileURLToPath(new URL('../deploy', import.meta.url));
 const minimal = {
@@ -21,7 +22,7 @@ const minimal = {
   SMARTME_USER: 'smartme-svc',
   SMARTME_GROUP: 'www-data',
   SMARTME_PROXY_GROUP: 'nginx',
-  SMARTME_NODE: process.execPath,
+  SMARTME_NODE: unitNode,
   SMARTME_BACKUP_DIR: '/var/backups/smartme-teste',
 };
 const worker = {

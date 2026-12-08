@@ -10,6 +10,7 @@ import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RenderError, render, resolveVariables } from '../deploy/render.mjs';
+import { unitNode } from './unit-node.mjs';
 
 const deployDir = fileURLToPath(new URL('../deploy', import.meta.url));
 const base = {
@@ -21,7 +22,7 @@ const base = {
   SMARTME_USER: 'smartme',
   SMARTME_GROUP: 'smartme',
   SMARTME_PROXY_GROUP: 'nginx',
-  SMARTME_NODE: process.execPath,
+  SMARTME_NODE: unitNode,
   SMARTME_BACKUP_DIR: '/var/backups/smartme',
 };
 const resolve = values => resolveVariables(values, 'teste', { homes: [] });
