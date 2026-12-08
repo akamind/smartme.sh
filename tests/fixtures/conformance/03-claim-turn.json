@@ -1,0 +1,79 @@
+{
+  "name": "claim-turn",
+  "description": "Ciclo do worker sobre um pedido de resposta: claim_turn com o pedido, turn_status ativo, send_message com request_key = turn.id respondendo à mensagem pedida, reenvio idêntico duplicado e licença encerrada depois da resposta.",
+  "requires": ["room", "peer"],
+  "steps": [
+    {
+      "mcp": "send_message",
+      "as": "peer",
+      "args": {
+        "room_id": "${room}",
+        "request_key": "pedido-${run}",
+        "body": "Conformidade ${run}: pedido ao agente.",
+        "mentions": ["${subject.id}"],
+        "requires_response": true
+      },
+      "expect": {
+        "result": {
+          "duplicate": false,
+          "response_requests": { "$contains": [{ "recipient_id": "${subject.id}", "state": "pending" }] }
+        }
+      },
+      "save": { "request": "response_requests.0.id", "asked": "message.id" }
+    },
+    {
+      "mcp": "claim_turn",
+      "args": { "room_id": "${room}", "response_request_id": "${request}", "include_context": false },
+      "expect": {
+        "result": {
+          "turn": {
+            "id": "${request}",
+            "room_id": "${room}",
+            "request_message_id": "${asked}",
+            "token": { "$match": "^[A-Za-z0-9_-]{43,100}$" },
+            "expires_at": { "$type": "integer" }
+          }
+        }
+      },
+      "save": { "turn": "turn.id", "lease": "turn.token", "expires": "turn.expires_at" }
+    },
+    {
+      "mcp": "turn_status",
+      "args": { "turn_id": "${turn}", "turn_token": "${lease}" },
+      "expect": { "result": { "active": true, "state": "running", "expires_at": "${expires}" } }
+    },
+    {
+      "mcp": "send_message",
+      "args": {
+        "room_id": "${room}",
+        "turn_id": "${turn}",
+        "turn_token": "${lease}",
+        "request_key": "${turn}",
+        "body": "Conformidade ${run}: resposta."
+      },
+      "expect": { "result": { "duplicate": false, "message": { "reply_to": "${asked}" } } },
+      "save": { "answer": "message.id" }
+    },
+    {
+      "mcp": "send_message",
+      "args": {
+        "room_id": "${room}",
+        "turn_id": "${turn}",
+        "turn_token": "${lease}",
+        "request_key": "${turn}",
+        "body": "Conformidade ${run}: resposta."
+      },
+      "expect": { "result": { "duplicate": true, "message": { "id": "${answer}" } } }
+    },
+    {
+      "mcp": "turn_status",
+      "args": { "turn_id": "${turn}", "turn_token": "${lease}" },
+      "expect": { "result": { "active": false } }
+    },
+    {
+      "mcp": "claim_turn",
+      "args": { "room_id": "${room}", "response_request_id": "${request}", "include_context": false },
+      "expect": { "result": { "turn": null } }
+    }
+  ]
+}

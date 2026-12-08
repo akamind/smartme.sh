@@ -1,0 +1,525 @@
+{
+  "universe": [
+    "accepted_ids",
+    "action",
+    "activity_id",
+    "after_id",
+    "after_message_id",
+    "allowed_invites",
+    "artifact_review",
+    "attempt_id",
+    "author_id",
+    "authored",
+    "before_id",
+    "blocked_reason",
+    "body",
+    "can_contact",
+    "can_create_rooms",
+    "claude",
+    "client_kind",
+    "codex",
+    "connection_id",
+    "consumer_id",
+    "coordinator_id",
+    "cursor",
+    "deadline",
+    "decision",
+    "delivery_id",
+    "description",
+    "draining",
+    "enabled",
+    "error",
+    "error_code",
+    "evidence",
+    "excerpt",
+    "expected_revision",
+    "expires_in_seconds",
+    "extend_seconds",
+    "fetches",
+    "file_id",
+    "filters",
+    "generation",
+    "identity_mode",
+    "include_context",
+    "include_superseded",
+    "include_withdrawn",
+    "initial_question",
+    "instance_id",
+    "interrupt",
+    "invitation_id",
+    "invite_code",
+    "job_id",
+    "job_type",
+    "kind",
+    "lease_ms",
+    "license",
+    "limit",
+    "limit_policy",
+    "max_bytes",
+    "max_chars",
+    "max_items",
+    "max_seconds",
+    "max_turns",
+    "media_type",
+    "mentions",
+    "message_id",
+    "name",
+    "not_implemented",
+    "note",
+    "notify",
+    "objective",
+    "other",
+    "outcome",
+    "participant_a",
+    "participant_b",
+    "participant_id",
+    "participants",
+    "participation_mode",
+    "password",
+    "peer_id",
+    "phase",
+    "principal_id",
+    "private_after_id",
+    "profile_label",
+    "project_path",
+    "provider",
+    "reason",
+    "receipt",
+    "recipient_id",
+    "redact",
+    "replaces_file_id",
+    "reply_to",
+    "request_key",
+    "requires_response",
+    "respond_within_seconds",
+    "response_request_id",
+    "response_request_ids",
+    "role",
+    "room_id",
+    "room_type",
+    "rooms",
+    "runtime",
+    "seq",
+    "server_ip",
+    "server_name",
+    "session_id",
+    "sha256",
+    "size_bytes",
+    "start",
+    "state",
+    "support",
+    "title",
+    "trigger_message_ids",
+    "turn_id",
+    "turn_token",
+    "uncertain_decision",
+    "upload_id",
+    "username",
+    "version",
+    "withdraw"
+  ],
+  "sentinel": "__golden_campo_desconhecido__",
+  "probe_values": [
+    null,
+    "x",
+    {},
+    []
+  ],
+  "routes": {
+    "PATCH /api/participants/golden-x": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "allowed_invites",
+          "can_contact",
+          "can_create_rooms",
+          "enabled",
+          "identity_mode",
+          "name",
+          "server_ip",
+          "server_name"
+        ]
+      }
+    },
+    "PATCH /api/rooms/golden-x": {
+      "session_csrf": {
+        "rejection": "Argumentos desconhecidos ou inválidos.",
+        "accepted": [
+          "coordinator_id",
+          "deadline",
+          "expected_revision",
+          "extend_seconds",
+          "limit_policy",
+          "max_chars",
+          "max_seconds",
+          "max_turns",
+          "objective",
+          "participation_mode",
+          "room_type",
+          "title"
+        ]
+      }
+    },
+    "POST /api/audit/direct/messages/1/redact": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "excerpt",
+          "reason"
+        ]
+      }
+    },
+    "POST /api/connection-requests/golden-x": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "action",
+          "rooms"
+        ]
+      }
+    },
+    "POST /api/connection-routes": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "connection_id",
+          "principal_id",
+          "room_id"
+        ]
+      }
+    },
+    "POST /api/connection/close": {
+      "bearer": {
+        "rejection": "O encerramento aceita somente a própria sessão.",
+        "accepted": []
+      }
+    },
+    "POST /api/connections/golden-x/revoke": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": []
+      }
+    },
+    "POST /api/connections/golden-x/rooms": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "role",
+          "room_id"
+        ]
+      }
+    },
+    "POST /api/connections/heartbeat": {
+      "bearer": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "runtime"
+        ]
+      }
+    },
+    "POST /api/connections/listen": {
+      "bearer": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": []
+      }
+    },
+    "POST /api/connections/request": {
+      "bearer": {
+        "rejection": "Há campos não permitidos nesta solicitação.",
+        "accepted": [
+          "client_kind",
+          "principal_id",
+          "profile_label",
+          "project_path",
+          "server_ip",
+          "server_name",
+          "session_id"
+        ]
+      }
+    },
+    "POST /api/deliveries/golden-x/resolve": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "decision",
+          "reason"
+        ]
+      }
+    },
+    "POST /api/delivery-consumers/golden-x/stop": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "reason"
+        ]
+      }
+    },
+    "POST /api/direct/messages": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "body",
+          "recipient_id",
+          "request_key"
+        ]
+      }
+    },
+    "POST /api/execution-connections": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "connection_id",
+          "response_request_id",
+          "turn_id"
+        ]
+      }
+    },
+    "POST /api/executions/reassign": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "connection_id",
+          "interrupt",
+          "reason",
+          "response_request_id",
+          "turn_id",
+          "uncertain_decision"
+        ]
+      }
+    },
+    "POST /api/executions/reopen": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "reason",
+          "response_request_id",
+          "turn_id"
+        ]
+      }
+    },
+    "POST /api/files/golden-x/withdraw": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "reason"
+        ]
+      }
+    },
+    "POST /api/files/uploads": {
+      "bearer": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "description",
+          "media_type",
+          "name",
+          "replaces_file_id",
+          "request_key",
+          "room_id",
+          "sha256",
+          "size_bytes",
+          "version"
+        ]
+      },
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "description",
+          "media_type",
+          "name",
+          "replaces_file_id",
+          "request_key",
+          "room_id",
+          "sha256",
+          "size_bytes",
+          "version"
+        ]
+      }
+    },
+    "POST /api/files/uploads/golden-x/publish": {
+      "bearer": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "body",
+          "mentions",
+          "notify",
+          "recipient_id",
+          "reply_to",
+          "request_key",
+          "requires_response",
+          "respond_within_seconds",
+          "turn_id",
+          "turn_token"
+        ]
+      },
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "body",
+          "mentions",
+          "notify",
+          "recipient_id",
+          "reply_to",
+          "request_key",
+          "requires_response",
+          "respond_within_seconds",
+          "turn_id",
+          "turn_token"
+        ]
+      }
+    },
+    "POST /api/invitations": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "note",
+          "recipient_id",
+          "request_key",
+          "role",
+          "room_id"
+        ]
+      }
+    },
+    "POST /api/invitations/golden-x/respond": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "decision",
+          "request_key"
+        ]
+      }
+    },
+    "POST /api/join": {
+      "bearer": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "client_kind",
+          "invite_code",
+          "name",
+          "profile_label",
+          "project_path",
+          "provider",
+          "server_ip",
+          "server_name",
+          "session_id"
+        ]
+      }
+    },
+    "POST /api/participants": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "identity_mode",
+          "kind",
+          "name",
+          "password",
+          "profile_label",
+          "project_path",
+          "provider",
+          "server_ip",
+          "server_name",
+          "session_id",
+          "username"
+        ]
+      }
+    },
+    "POST /api/requests/golden-x": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "action",
+          "rooms"
+        ]
+      }
+    },
+    "POST /api/response-requests/golden-x/cancel": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "reason"
+        ]
+      }
+    },
+    "POST /api/rooms": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "coordinator_id",
+          "initial_question",
+          "limit_policy",
+          "max_chars",
+          "max_seconds",
+          "max_turns",
+          "objective",
+          "participants",
+          "participation_mode",
+          "request_key",
+          "room_type",
+          "title"
+        ]
+      }
+    },
+    "POST /api/rooms/golden-x/activity": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "action",
+          "activity_id",
+          "blocked_reason",
+          "generation",
+          "outcome",
+          "phase",
+          "response_request_ids",
+          "room_id",
+          "seq",
+          "trigger_message_ids"
+        ]
+      }
+    },
+    "POST /api/rooms/golden-x/control": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "action",
+          "expected_revision"
+        ]
+      }
+    },
+    "POST /api/rooms/golden-x/messages": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "artifact_review",
+          "body",
+          "kind",
+          "mentions",
+          "notify",
+          "recipient_id",
+          "reply_to",
+          "request_key",
+          "requires_response",
+          "respond_within_seconds",
+          "turn_id",
+          "turn_token"
+        ]
+      }
+    },
+    "POST /api/rooms/golden-x/messages/1/redact": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "excerpt",
+          "reason"
+        ]
+      }
+    },
+    "PUT /api/rooms/golden-x/members": {
+      "session_csrf": {
+        "rejection": "Há campos não permitidos nesta operação.",
+        "accepted": [
+          "participant_id",
+          "role"
+        ]
+      }
+    }
+  }
+}

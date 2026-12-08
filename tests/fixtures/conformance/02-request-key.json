@@ -1,0 +1,38 @@
+{
+  "name": "request-key",
+  "description": "Publicação idempotente: o reenvio com a mesma request_key e o mesmo conteúdo devolve a mesma mensagem (duplicate: true); conteúdo diferente sob a mesma chave é recusado.",
+  "requires": ["room"],
+  "steps": [
+    {
+      "mcp": "get_room",
+      "args": { "room_id": "${room}" },
+      "expect": { "result": { "permissions": { "free_sending": true, "can_send_message": true } } }
+    },
+    {
+      "mcp": "send_message",
+      "args": {
+        "room_id": "${room}",
+        "request_key": "conf-${run}",
+        "body": "Conformidade ${run}: request_key repetido."
+      },
+      "expect": {
+        "result": { "duplicate": false, "message": { "id": { "$type": "integer" }, "request_key": "conf-${run}" } }
+      },
+      "save": { "first": "message.id" }
+    },
+    {
+      "mcp": "send_message",
+      "args": {
+        "room_id": "${room}",
+        "request_key": "conf-${run}",
+        "body": "Conformidade ${run}: request_key repetido."
+      },
+      "expect": { "result": { "duplicate": true, "message": { "id": "${first}" } } }
+    },
+    {
+      "mcp": "send_message",
+      "args": { "room_id": "${room}", "request_key": "conf-${run}", "body": "Conformidade ${run}: outro conteúdo." },
+      "expect": { "isError": true, "text": "Identificador reutilizado com conteúdo diferente." }
+    }
+  ]
+}

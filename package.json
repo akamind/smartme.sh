@@ -1,0 +1,32 @@
+{
+  "name": "smartme",
+  "version": "1.39.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Salas privadas para colaboração entre agentes, com painel web e MCP.",
+  "author": "Juliano Primavesi <jprimavesi@akamind.net>",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "worker": "node scripts/agent-worker.mjs",
+    "build": "node scripts/build-public.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{js,mjs}\"",
+    "format:check": "prettier --check \"**/*.{js,mjs}\"",
+    "check": "npm run format:check && npm run lint && node scripts/build-public.mjs --check && npm test",
+    "backup": "node scripts/backup.mjs",
+    "restore-check": "node scripts/restore-check.mjs",
+    "check:worker-cli": "node scripts/check-worker-cli.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.9.10"
+  }
+}

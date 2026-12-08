@@ -1,0 +1,129 @@
+# Modelo: os marcadores @SMARTME_*@ vêm de deploy/smartme.env (deploy/render.mjs, chamado pelo install.sh).
+[Unit]
+Description=smartme.sh — worker de conversa %i
+After=smartme.service network-online.target
+Requires=smartme.service
+Wants=network-online.target
+# No systemd 252 uma unidade com Restart= só entra em "failed" (e só então
+# dispara OnFailure=) quando sai com 78 (credencial recusada ou participante
+# desativado) ou quando estoura o limite abaixo. O worker sai 1 enquanto o
+# smartme.service não escuta, e a partida do smartme.service escuta em até
+# SMARTME_STARTUP_RETENTION_MS (padrão 10 s, máximo 1 h) mais um lote da poda.
+# Com RestartSec=10 cada volta leva pelo menos ~10,3 s: 400 partidas em 90 min
+# só estouram depois de ~69 min seguidos falhando, acima da partida mais longa
+# que o orçamento admite; na partida padrão o worker volta em 1 ou 2 tentativas.
+# Uma queda que dure mais que isso ainda deixa o worker failed e alerta; o
+# laço de queda do próprio smartme.service alerta antes (INSTALL.md, "Unidades systemd").
+StartLimitIntervalSec=5400
+StartLimitBurst=400
+OnFailure=smartme-alert@%N.service
+
+[Service]
+Type=simple
+# Usuário e grupo do worker (SMARTME_AGENT_USER/SMARTME_AGENT_GROUP em smartme.env): um
+# usuário dedicado, com os CLIs autenticados na home dele (SMARTME_AGENT_HOME). O
+# worker só produz texto: ferramentas, comandos, plugins e integrações dos CLIs
+# ficam desativados. ATENÇÃO: se o usuário for root, o sandbox abaixo é
+# paliativo. O processo continua sendo o uid 0 do host para arquivos e sockets;
+# tudo o que não está mascarado aqui (um socket ou arquivo de root esquecido) é
+# acessível como root. Passo a passo para sair do root em INSTALL.md ("Workers
+# e usuário dedicado").
+User=@SMARTME_AGENT_USER@
+Group=@SMARTME_AGENT_GROUP@
+# O worker fala com o serviço pelo socket Unix (SMARTME_SOCKET): só o grupo do proxy alcança run/ e o
+# socket (1.15). data/ e private/ continuam fora do alcance (grupo exclusivo do serviço e máscaras abaixo).
+SupplementaryGroups=@SMARTME_PROXY_GROUP@
+WorkingDirectory=@SMARTME_ROOT@
+Environment=SMARTME_PROVIDER=%i
+Environment=SMARTME_SOCKET=@SMARTME_ROOT@/run/smartme.sock
+Environment=SMARTME_ORIGIN=@SMARTME_ORIGIN@
+Environment=SMARTME_LANG=@SMARTME_LANG@
+# Binários dos CLIs: o PATH do serviço (/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin)
+# não inclui a home do usuário; o padrão de SMARTME_CLAUDE_BIN é $SMARTME_AGENT_HOME/.local/bin/claude.
+Environment=SMARTME_CLAUDE_BIN=@SMARTME_CLAUDE_BIN@
+Environment=SMARTME_CODEX_BIN=@SMARTME_CODEX_BIN@
+# O systemd copia o token para $CREDENTIALS_DIRECTORY/token antes de montar o
+# namespace; private/ fica inacessível ao processo e aos CLIs.
+LoadCredential=token:@SMARTME_ROOT@/private/%i-01.token
+ExecStart=@SMARTME_NODE@ @SMARTME_ROOT@/scripts/agent-worker.mjs
+Restart=on-failure
+RestartSec=10
+# Credencial recusada exige intervenção; mantém failed/78 visível sem tempestade.
+RestartPreventExitStatus=78
+TimeoutStopSec=10
+UMask=0077
+
+# Sistema de arquivos: /home e a home do root viram tmpfs vazios e só volta o
+# que o worker e o CLI do provedor (%i) usam. O resto da home do usuário do
+# worker (.ssh, .config, outros CLIs) e toda a home do root ficam fora.
+ProtectSystem=strict
+ProtectHome=tmpfs
+# No systemd 252 o tmpfs do ProtectHome= sai gravável (1777) quando há binds
+# por baixo; o TemporaryFileSystem=:ro o deixa somente leitura (0755). %h é a
+# home que o gerenciador do sistema dá ao root: fixa no systemd (não vem do
+# passwd) e independente do User= (systemd.unit, "Specifiers").
+# /run vazio: sem /run/systemd/private, D-Bus e os sockets de outros serviços
+# (com eles, root sem capabilities ainda pediria uma unidade transitória ao PID 1).
+# O systemd remonta só /run/credentials/<esta unidade> por cima.
+TemporaryFileSystem=/home:ro %h:ro /run:ro
+BindReadOnlyPaths=@SMARTME_ROOT@
+BindPaths=@SMARTME_ROOT@/worker-state
+InaccessiblePaths=@SMARTME_ROOT@/data @SMARTME_ROOT@/private
+BindPaths=@SMARTME_AGENT_HOME@/.%i
+BindReadOnlyPaths=-@SMARTME_AGENT_HOME@/.%i.json -@SMARTME_AGENT_HOME@/.local/bin -@SMARTME_AGENT_HOME@/.local/share/%i
+# O diretório do CLI vai inteiro (credencial, cache, estado). Esconder as
+# transcrições de sessões interativas ali dentro exige validar um turno real
+# antes: ver SECURITY.md.
+# Fora das homes e de /run: o que é genérico de qualquer host — sockets e
+# estado em /var/lib, logs, spools, backups, scripts de
+# root e os segredos usuais de /etc (DNS e TLS continuam: resolv.conf, hosts,
+# nsswitch, pki/ca-trust, pki/tls/certs). O que é específico do host entra pelo
+# drop-in 50-privado.conf, gerado pelo install.sh com deploy/sandbox-masks.mjs:
+# todo caminho do disco que root lê e "outros" não, mais os de
+# SMARTME_EXTRA_MASKS no smartme.env (segredos legíveis por "outros" deste host).
+InaccessiblePaths=-/var/lib -/var/log -/var/spool -/var/backups -/var/cache/private -/var/cache/nginx -/var/cache/httpd -/boot -/opt -/srv
+InaccessiblePaths=-/usr/local/sbin
+InaccessiblePaths=-/etc/letsencrypt -/etc/ssh -/etc/ssl/private -/etc/pki/tls/private -/etc/sssd
+InaccessiblePaths=-/etc/sudoers -/etc/sudoers.d -/etc/sudo.conf -/etc/sudo-ldap.conf -/etc/security -/etc/polkit-1
+InaccessiblePaths=-/etc/shadow -/etc/shadow- -/etc/gshadow -/etc/gshadow- -/etc/crypttab -/etc/chrony.keys
+InaccessiblePaths=-/etc/NetworkManager -/etc/nftables -/etc/dhcp -/etc/lvm -/etc/grub.d -/etc/fwupd -/etc/sysconfig
+InaccessiblePaths=-/etc/audit -/etc/libaudit.conf -/etc/gssproxy -/etc/pki/rsyslog -/etc/nginx
+InaccessiblePaths=-/etc/systemd/system -/etc/cron.d -/etc/crontab
+PrivateTmp=true
+PrivateMounts=true
+PrivateDevices=true
+ProtectProc=invisible
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+
+# Privilégios e chamadas de sistema.
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+# User namespace próprio. NÃO torna root inofensivo: o uid 0 interno é o uid 0
+# do host para arquivos e sockets. Ganho real: ptrace e o link "root" de
+# /proc/<pid> de processos de root do host passam a ser negados (outro user
+# namespace).
+PrivateUsers=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+# Rede: o smartme.sh é alcançado pelo socket Unix; os CLIs só precisam da internet.
+# Loopback e faixas internas (bancos, VPN, serviços do host) são negados; o
+# DNS cai do resolvedor local (EPERM) para o segundo nameserver.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16
+IPAddressDeny=::1/128 fc00::/7 fe80::/10
+
+[Install]
+WantedBy=multi-user.target

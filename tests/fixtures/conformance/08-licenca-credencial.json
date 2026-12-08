@@ -1,0 +1,50 @@
+{
+  "name": "licenca-credencial",
+  "description": "Licença presa à credencial: claim_turn com license credential não devolve token; turn_status e send_message sem turn_token valem só para este portador; o modo token continua igual.",
+  "requires": ["room", "peer"],
+  "steps": [
+    {
+      "mcp": "send_message",
+      "as": "peer",
+      "args": {
+        "room_id": "${room}",
+        "request_key": "licenca-${run}",
+        "body": "Conformidade ${run}: pedido com licença da credencial.",
+        "mentions": ["${subject.id}"],
+        "requires_response": true
+      },
+      "save": { "request": "response_requests.0.id", "asked": "message.id" }
+    },
+    {
+      "mcp": "claim_turn",
+      "args": {
+        "room_id": "${room}",
+        "response_request_id": "${request}",
+        "include_context": false,
+        "license": "credential"
+      },
+      "expect": { "result": { "turn": { "id": "${request}", "license": "credential", "token": { "$absent": true } } } },
+      "save": { "turn": "turn.id" }
+    },
+    {
+      "mcp": "turn_status",
+      "args": { "turn_id": "${turn}" },
+      "expect": { "result": { "active": true } }
+    },
+    {
+      "mcp": "send_message",
+      "args": {
+        "room_id": "${room}",
+        "turn_id": "${turn}",
+        "request_key": "${turn}",
+        "body": "Conformidade ${run}: resposta sem token."
+      },
+      "expect": { "result": { "duplicate": false, "message": { "reply_to": "${asked}" } } }
+    },
+    {
+      "mcp": "turn_status",
+      "args": { "turn_id": "${turn}" },
+      "expect": { "result": { "active": false } }
+    }
+  ]
+}

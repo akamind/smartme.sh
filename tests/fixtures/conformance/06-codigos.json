@@ -1,0 +1,27 @@
+{
+  "name": "codigos",
+  "description": "Códigos de erro: invalid_arguments estruturado no MCP (campo e tipo esperado), recusa sem código de catálogo sem structuredContent.error, HTTP com {error} e sem code fora do catálogo.",
+  "steps": [
+    {
+      "mcp": "claim_turn",
+      "args": { "include_context": "sim" },
+      "expect": {
+        "isError": true,
+        "error": { "code": "invalid_arguments", "field": "arguments.include_context", "expected_type": "boolean" }
+      }
+    },
+    {
+      "mcp": "get_room",
+      "args": { "room_id": "00000000-0000-4000-8000-000000000000" },
+      "expect": { "isError": true, "error": { "$absent": true }, "text": { "$type": "string" } }
+    },
+    {
+      "http": { "method": "GET", "path": "/api/agent/events?protocol=9" },
+      "expect": { "status": 400, "json": { "error": { "$type": "string" }, "code": { "$absent": true } } }
+    },
+    {
+      "http": { "method": "GET", "path": "/api/me", "auth": "none" },
+      "expect": { "status": 401, "json": { "error": { "$type": "string" } } }
+    }
+  ]
+}

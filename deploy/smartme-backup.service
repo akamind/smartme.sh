@@ -1,0 +1,91 @@
+# Modelo: os marcadores @SMARTME_*@ vêm de deploy/smartme.env (deploy/render.mjs, chamado pelo install.sh).
+[Unit]
+Description=smartme.sh — backup do SQLite e dos arquivos publicados, com ensaio de restauração
+After=smartme.service
+OnFailure=smartme-alert@%N.service
+
+[Service]
+Type=oneshot
+# Como o serviço (1.14.1): lê a base e os arquivos do próprio dono, sem capabilities, e grava em
+# <SMARTME_BACKUP_DIR>/auto, que é dele (0700); o resto da base é de root.
+User=@SMARTME_USER@
+Group=@SMARTME_GROUP@
+WorkingDirectory=@SMARTME_ROOT@
+Environment=SMARTME_ORIGIN=@SMARTME_ORIGIN@
+Environment=SMARTME_LANG=@SMARTME_LANG@
+Environment=SMARTME_BACKUP_DIR=@SMARTME_BACKUP_DIR@/auto
+Environment=SMARTME_BACKUP_KEEP=@SMARTME_BACKUP_KEEP@
+ExecStart=@SMARTME_NODE@ @SMARTME_ROOT@/scripts/backup.mjs
+# Ensaio de restauração do backup recém-publicado; falha aqui também alerta.
+ExecStartPost=@SMARTME_NODE@ @SMARTME_ROOT@/scripts/restore-check.mjs
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=30min
+
+# Sistema de arquivos: /home e a home do root viram tmpfs vazios. A origem volta
+# somente leitura, exceto data/: a conexão readOnly do SQLite ainda precisa
+# abrir o índice -shm do WAL para leitura consistente com o serviço no ar.
+ProtectSystem=strict
+ProtectHome=tmpfs
+# No systemd 252 o tmpfs do ProtectHome= sai gravável (1777) quando há binds
+# por baixo; o TemporaryFileSystem=:ro o deixa somente leitura (0755). %h é a
+# home que o gerenciador do sistema dá ao root: fixa no systemd (não vem do
+# passwd) e independente do User= (systemd.unit, "Specifiers").
+# /run vazio: sem /run/systemd/private, D-Bus e os sockets de outros serviços
+# (com eles, root sem capabilities ainda pediria uma unidade transitória ao PID 1).
+TemporaryFileSystem=/home:ro %h:ro /run:ro
+BindReadOnlyPaths=@SMARTME_ROOT@
+BindPaths=@SMARTME_ROOT@/data
+BindReadOnlyPaths=@SMARTME_ROOT@/data/files
+InaccessiblePaths=@SMARTME_ROOT@/private @SMARTME_ROOT@/worker-state
+# Destino dos backups automáticos (SMARTME_BACKUP_DIR/auto). Por isso /var/backups
+# não entra nas máscaras fixas desta unidade: o que houver de privado ali entra
+# pela varredura do 50-privado.conf, que poupa só a base dos backups.
+BindPaths=@SMARTME_BACKUP_DIR@/auto
+# Fora das homes e de /run: o que é genérico de qualquer host — sockets e
+# estado em /var/lib, logs, spools, scripts de root e os
+# segredos usuais de /etc (DNS e TLS continuam: resolv.conf, hosts, nsswitch,
+# pki/ca-trust, pki/tls/certs). O que é específico do host entra pelo drop-in
+# 50-privado.conf, gerado pelo install.sh com deploy/sandbox-masks.mjs
+# (--any-owner): todo caminho do disco que "outros" não lêem, mais os de
+# SMARTME_EXTRA_MASKS no smartme.env.
+InaccessiblePaths=-/var/lib -/var/log -/var/spool -/var/cache/private -/var/cache/nginx -/var/cache/httpd -/boot -/opt -/srv
+InaccessiblePaths=-/usr/local/sbin
+InaccessiblePaths=-/etc/letsencrypt -/etc/ssh -/etc/ssl/private -/etc/pki/tls/private -/etc/sssd
+InaccessiblePaths=-/etc/sudoers -/etc/sudoers.d -/etc/sudo.conf -/etc/sudo-ldap.conf -/etc/security -/etc/polkit-1
+InaccessiblePaths=-/etc/shadow -/etc/shadow- -/etc/gshadow -/etc/gshadow- -/etc/crypttab -/etc/chrony.keys
+InaccessiblePaths=-/etc/NetworkManager -/etc/nftables -/etc/dhcp -/etc/lvm -/etc/grub.d -/etc/fwupd -/etc/sysconfig
+InaccessiblePaths=-/etc/audit -/etc/libaudit.conf -/etc/gssproxy -/etc/pki/rsyslog -/etc/nginx
+InaccessiblePaths=-/etc/systemd/system -/etc/cron.d -/etc/crontab
+PrivateTmp=true
+PrivateMounts=true
+PrivateDevices=true
+ProtectProc=invisible
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+
+# Privilégios e chamadas de sistema: nenhum poder além do usuário do serviço.
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateUsers=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+# Sem rede. AF_UNIX só para GET /healthz no socket do smartme.sh (versão do serviço
+# em execução no manifesto): /run, /var/lib e /tmp do host estão fora do
+# namespace e PrivateNetwork isola sockets abstratos.
+RestrictAddressFamilies=AF_UNIX
+PrivateNetwork=true
+IPAddressDeny=any

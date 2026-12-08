@@ -1,0 +1,97 @@
+// ── panel/messages/status-connections.js
+// Textos de panel/status-connections.js, nas duas línguas (public/i18n.js).
+SmartmeI18n.messages({
+  'status-connections.offline': { en: 'Offline', 'pt-BR': 'Offline' },
+  'status-connections.offlineSince': {
+    en: 'Offline · last seen {time}',
+    'pt-BR': 'Offline · visto por último em {time}',
+  },
+  'status-connections.revoked': { en: 'Access revoked', 'pt-BR': 'Acesso revogado' },
+  'status-connections.signal.active': { en: 'Working', 'pt-BR': 'Trabalhando' },
+  'status-connections.signal.stale': { en: 'No recent signal', 'pt-BR': 'Sem sinal recente' },
+  'status-connections.signal.unsupported': { en: 'No activity support', 'pt-BR': 'Sem suporte a atividade' },
+  'status-connections.signal.unknown': { en: 'No information', 'pt-BR': 'Sem informação' },
+  'status-connections.signal.idle': { en: 'No activity observed', 'pt-BR': 'Sem atividade observada' },
+  'status-connections.speakerGranted': { en: 'permission to reply granted', 'pt-BR': 'permissão de fala concedida' },
+  'status-connections.elapsedSeconds': { en: '{seconds} s ago', 'pt-BR': 'há {seconds} s' },
+  'status-connections.elapsedMinutes': { en: '{minutes} min ago', 'pt-BR': 'há {minutes} min' },
+  'status-connections.noReview': { en: 'No review', 'pt-BR': 'Sem parecer' },
+  'status-connections.noCoordinator': { en: 'No coordinator', 'pt-BR': 'Sem coordenador' },
+  'status-connections.working': { en: 'Working… {elapsed}', 'pt-BR': 'Trabalhando… {elapsed}' },
+  'status-connections.staleRow': {
+    en: 'No recent signal. This does not end the work.',
+    'pt-BR': 'Sem sinal recente. Isso não encerra o trabalho.',
+  },
+  'status-connections.noParticipants': {
+    en: 'No participants in this room.',
+    'pt-BR': 'Nenhum participante nesta sala.',
+  },
+  'status-connections.routesError': {
+    en: "Could not read this room's routes: {error}",
+    'pt-BR': 'Não foi possível ler as rotas desta sala: {error}',
+  },
+  'status-connections.agentConnectionsError': {
+    en: 'Could not list the connections of {name}: {error}',
+    'pt-BR': 'Não foi possível listar as conexões de {name}: {error}',
+  },
+  'status-connections.routeOf': { en: 'Route for {name}', 'pt-BR': 'Rota de {name}' },
+  'status-connections.noExecutor': { en: 'No executor', 'pt-BR': 'Sem executor' },
+  'status-connections.connection': { en: 'connection', 'pt-BR': 'conexão' },
+  'status-connections.unassigned': { en: 'Request with no executor · {name}', 'pt-BR': 'Pedido sem executor · {name}' },
+  'status-connections.connectionsError': {
+    en: 'could not list the connections: {error}',
+    'pt-BR': 'não foi possível listar as conexões: {error}',
+  },
+  'status-connections.chooseConnection': { en: 'Choose the connection', 'pt-BR': 'Escolha a conexão' },
+  'status-connections.assign': { en: 'Assign this request', 'pt-BR': 'Atribuir este pedido' },
+  'status-connections.state.active': { en: 'Active', 'pt-BR': 'Ativa' },
+  'status-connections.state.closed': { en: 'Closed', 'pt-BR': 'Encerrada' },
+  'status-connections.state.revoked': { en: 'Revoked', 'pt-BR': 'Revogada' },
+  'status-connections.code': { en: 'code {code}', 'pt-BR': 'código {code}' },
+  'status-connections.client': { en: 'client {client}', 'pt-BR': 'cliente {client}' },
+  'status-connections.clientUndeclared': { en: 'client not declared', 'pt-BR': 'cliente não declarado' },
+  'status-connections.canSpeak': { en: 'can reply', 'pt-BR': 'pode falar' },
+  'status-connections.observes': { en: 'observes', 'pt-BR': 'observa' },
+  'status-connections.approveScope': { en: 'Approve scope', 'pt-BR': 'Aprovar escopo' },
+  'status-connections.decline': { en: 'Decline', 'pt-BR': 'Recusar' },
+  'status-connections.noRequests': {
+    en: 'No pending connection requests.',
+    'pt-BR': 'Nenhum pedido de conexão pendente.',
+  },
+  'status-connections.apiMissing': {
+    en: 'The connections API has not responded yet. The rest of the room keeps working.',
+    'pt-BR': 'A API de conexões ainda não respondeu. O restante da sala continua.',
+  },
+  'status-connections.chooseRoom': {
+    en: 'Choose at least one room this participant is already in.',
+    'pt-BR': 'Escolha ao menos uma sala em que este participante já entra.',
+  },
+  'status-connections.approved': {
+    en: 'Connection approved for the selected scope.',
+    'pt-BR': 'Conexão aprovada no escopo marcado.',
+  },
+  'status-connections.routeNotSaved': {
+    en: 'The route was not saved: {error}',
+    'pt-BR': 'A rota não foi salva: {error}',
+  },
+  'status-connections.routeSet': {
+    en: 'Route set for the next requests.',
+    'pt-BR': 'Rota definida para os próximos pedidos.',
+  },
+  'status-connections.routeCleared': {
+    en: 'The next requests will have no executor.',
+    'pt-BR': 'Os próximos pedidos ficam sem executor.',
+  },
+  'status-connections.connectionsOf': { en: 'Connections for {name}', 'pt-BR': 'Conexões de {name}' },
+  'status-connections.makeDurable': { en: 'Make permanent', 'pt-BR': 'Tornar permanente' },
+  'status-connections.noConnections': {
+    en: 'No connections for this identity.',
+    'pt-BR': 'Nenhuma conexão desta identidade.',
+  },
+  'status-connections.stateUnknown': { en: 'State not reported', 'pt-BR': 'Estado não informado' },
+  'status-connections.transportSeen': { en: 'transport observed', 'pt-BR': 'transporte observado' },
+  'status-connections.transportMissing': { en: 'no transport signal', 'pt-BR': 'sem sinal de transporte' },
+  'status-connections.declaredState': { en: 'declared state: {state}', 'pt-BR': 'estado declarado: {state}' },
+  'status-connections.stateUndeclared': { en: 'state not declared', 'pt-BR': 'estado não declarado' },
+  'status-connections.revokeConnection': { en: 'Revoke this connection', 'pt-BR': 'Revogar esta conexão' },
+});

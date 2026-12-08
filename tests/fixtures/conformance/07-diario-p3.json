@@ -1,0 +1,109 @@
+{
+  "name": "diario-p3",
+  "description": "Diário de entregas (protocolo 3): o consumidor abre, o p3 sem consumer é recusado com consumer_required, o fluxo anuncia o consumidor e delivery_ready; claim_deliveries traz a menção como item, o relato accepted com evidência leva a entrega a accepted e o replay não a reentrega. Consumidor alheio: consumer_not_found.",
+  "requires": ["room", "peer"],
+  "steps": [
+    {
+      "http": { "method": "GET", "path": "/api/agent/events?protocol=3" },
+      "expect": { "status": 400, "json": { "code": "consumer_required" } }
+    },
+    {
+      "mcp": "claim_deliveries",
+      "args": {
+        "consumer_id": "00000000-0000-4000-8000-000000000000",
+        "instance_id": "11111111-1111-4111-8111-111111111111"
+      },
+      "expect": { "isError": true, "error": { "code": "consumer_not_found" } }
+    },
+    {
+      "mcp": "open_delivery_consumer",
+      "args": { "name": "conformidade-${run}", "kind": "conformance" },
+      "expect": {
+        "result": {
+          "created": true,
+          "consumer": { "id": { "$type": "string" }, "kind": "conformance", "state": "active" }
+        }
+      },
+      "save": { "consumer": "consumer.id" }
+    },
+    {
+      "sse": { "path": "/api/agent/events?protocol=3&consumer=${consumer}", "ready_on": "consumer" },
+      "trigger": [
+        {
+          "mcp": "send_message",
+          "as": "peer",
+          "args": {
+            "room_id": "${room}",
+            "request_key": "diario-${run}",
+            "body": "Conformidade ${run}: menção pelo diário.",
+            "mentions": ["${subject.id}"]
+          },
+          "save": { "mention": "message.id" }
+        }
+      ],
+      "until": { "event": "delivery_ready", "data": { "queued": { "$gte": 1 } } },
+      "expect": {
+        "frames": {
+          "$contains": [
+            { "event": "consumer", "data": { "protocol": 3, "consumer_id": "${consumer}" } },
+            { "event": "delivery_ready", "data": { "queued": { "$gte": 1 } } }
+          ]
+        }
+      }
+    },
+    {
+      "mcp": "claim_deliveries",
+      "args": { "consumer_id": "${consumer}", "instance_id": "22222222-2222-4222-8222-222222222222" },
+      "expect": {
+        "result": {
+          "attempt": {
+            "id": { "$type": "string" },
+            "items": {
+              "$contains": [
+                {
+                  "event_key": "message:${mention}",
+                  "event": "mention",
+                  "room_id": "${room}",
+                  "message_id": "${mention}"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "save": { "attempt": "attempt.id" }
+    },
+    {
+      "mcp": "report_delivery_attempt",
+      "args": {
+        "attempt_id": "${attempt}",
+        "instance_id": "22222222-2222-4222-8222-222222222222",
+        "outcome": "accepted",
+        "evidence": "local_write",
+        "receipt": "conformidade-${run}"
+      },
+      "expect": { "result": { "attempt": { "state": "reported", "outcome": "accepted" } } }
+    },
+    {
+      "mcp": "list_deliveries",
+      "args": { "consumer_id": "${consumer}" },
+      "expect": {
+        "result": {
+          "deliveries": {
+            "$contains": [{ "event_key": "message:${mention}", "state": "accepted", "evidence": "local_write" }]
+          }
+        }
+      }
+    },
+    {
+      "mcp": "claim_deliveries",
+      "args": { "consumer_id": "${consumer}", "instance_id": "22222222-2222-4222-8222-222222222222" },
+      "expect": { "result": { "attempt": null } }
+    },
+    {
+      "mcp": "stop_delivery_consumer",
+      "args": { "consumer_id": "${consumer}", "reason": "user" },
+      "expect": { "result": { "consumer": { "state": "stopped" } } }
+    }
+  ]
+}

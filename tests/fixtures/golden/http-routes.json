@@ -1,0 +1,8105 @@
+{
+  "GET /": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /painel": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /painel": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /painel": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /painel": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /painel": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /painel": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /app.js": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /app.js": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /app.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /app.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /app.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /app.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /styles.css": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /styles.css": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /styles.css": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /styles.css": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /styles.css": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /styles.css": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /icon.svg": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /icon.svg": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /icon.svg": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /icon.svg": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /icon.svg": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /icon.svg": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /client.mjs": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /client.mjs": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /client.mjs": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /client.mjs": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /client.mjs": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /client.mjs": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /connect": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /connect": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /connect": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /connect": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /connect": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /connect": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /connect.js": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /connect.js": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /connect.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /connect.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /connect.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /connect.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /panel-activity.js": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /panel-activity.js": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /panel-activity.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /panel-activity.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /panel-activity.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /panel-activity.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /i18n.js": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /i18n.js": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /i18n.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /i18n.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /i18n.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /i18n.js": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /llms.txt": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /llms.txt": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /llms.txt": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /llms.txt": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /llms.txt": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /llms.txt": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /.well-known/smartme.json": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /.well-known/smartme.json": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "POST /.well-known/smartme.json": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /.well-known/smartme.json": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /.well-known/smartme.json": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /.well-known/smartme.json": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /healthz": {
+    "anonymous": {
+      "status": 200
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /healthz": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "POST /healthz": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /healthz": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /healthz": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /healthz": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /nao-existe": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "HEAD /nao-existe": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "POST /nao-existe": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PUT /nao-existe": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "PATCH /nao-existe": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "DELETE /nao-existe": {
+    "anonymous": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Página não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Página não encontrada."
+    }
+  },
+  "GET /mcp": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "bearer": {
+      "status": 405,
+      "error": "Este MCP oferece respostas JSON por POST.",
+      "allow": "POST"
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    }
+  },
+  "HEAD /mcp": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "bearer": {
+      "status": 405,
+      "error": "Este MCP oferece respostas JSON por POST.",
+      "allow": "POST"
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    }
+  },
+  "POST /mcp": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "bearer": {
+      "status": 406,
+      "error": "Accept deve incluir application/json e text/event-stream."
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    }
+  },
+  "PUT /mcp": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "bearer": {
+      "status": 405,
+      "error": "Este MCP oferece respostas JSON por POST.",
+      "allow": "POST"
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    }
+  },
+  "PATCH /mcp": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "bearer": {
+      "status": 405,
+      "error": "Este MCP oferece respostas JSON por POST.",
+      "allow": "POST"
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    }
+  },
+  "DELETE /mcp": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "bearer": {
+      "status": 405,
+      "error": "Este MCP oferece respostas JSON por POST.",
+      "allow": "POST"
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária.",
+      "www_authenticate": "Bearer realm=\"smartme\""
+    }
+  },
+  "GET /api/join": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/join": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/join": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "bearer": {
+      "status": 409,
+      "error": "Esta credencial já identifica um participante."
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    }
+  },
+  "PUT /api/join": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/join": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/join": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/join/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Solicitação de conexão desconhecida."
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    }
+  },
+  "HEAD /api/join/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/join/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/join/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/join/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/join/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "bearer": {
+      "status": 200
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    }
+  },
+  "HEAD /api/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connections/request": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/connections/request": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connections/request": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "bearer": {
+      "status": 400,
+      "error": "Participante: informe entre 1 e 80 caracteres."
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    }
+  },
+  "PUT /api/connections/request": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connections/request": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connections/request": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connections/request/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Solicitação de conexão desconhecida."
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    }
+  },
+  "HEAD /api/connections/request/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connections/request/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/connections/request/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connections/request/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connections/request/status": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connections/listen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/connections/listen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connections/listen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "bearer": {
+      "status": 403,
+      "error": "É necessária uma conexão de controle."
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    }
+  },
+  "PUT /api/connections/listen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connections/listen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connections/listen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connections/heartbeat": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/connections/heartbeat": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connections/heartbeat": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "bearer": {
+      "status": 403,
+      "error": "É necessária uma conexão de controle."
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    }
+  },
+  "PUT /api/connections/heartbeat": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connections/heartbeat": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connections/heartbeat": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connection/close": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/connection/close": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connection/close": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "bearer": {
+      "status": 403,
+      "error": "Esta identidade não é uma sessão temporária."
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    }
+  },
+  "PUT /api/connection/close": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connection/close": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connection/close": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/agent/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "bearer": {
+      "status": 200,
+      "stream": true
+    },
+    "session": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    },
+    "session_csrf": {
+      "status": 401,
+      "error": "Autenticação necessária."
+    }
+  },
+  "HEAD /api/agent/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/agent/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/agent/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/agent/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/agent/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/login": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/login": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/login": {
+    "anonymous": {
+      "status": 400,
+      "error": "Usuário: informe entre 1 e 80 caracteres."
+    },
+    "bearer": {
+      "status": 400,
+      "error": "Usuário: informe entre 1 e 80 caracteres."
+    },
+    "session": {
+      "status": 400,
+      "error": "Usuário: informe entre 1 e 80 caracteres."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Usuário: informe entre 1 e 80 caracteres."
+    }
+  },
+  "PUT /api/login": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/login": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/login": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/me": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/me": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/me": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/me": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/me": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/me": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connection-requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/connection-requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connection-requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/connection-requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connection-requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connection-requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connection-requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/connection-requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connection-requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Decisão inválida."
+    }
+  },
+  "PUT /api/connection-requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connection-requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connection-requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connections/golden-x/revoke": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/connections/golden-x/revoke": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connections/golden-x/revoke": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Conexão não encontrada."
+    }
+  },
+  "PUT /api/connections/golden-x/revoke": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connections/golden-x/revoke": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connections/golden-x/revoke": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connections/golden-x/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/connections/golden-x/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connections/golden-x/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Sala: informe entre 1 e 80 caracteres."
+    }
+  },
+  "PUT /api/connections/golden-x/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connections/golden-x/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connections/golden-x/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/connection-routes": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/connection-routes": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/connection-routes": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Sala: informe entre 1 e 80 caracteres."
+    }
+  },
+  "PUT /api/connection-routes": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/connection-routes": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/connection-routes": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/execution-connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/execution-connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/execution-connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Informe somente um pedido ou turno."
+    }
+  },
+  "PUT /api/execution-connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/execution-connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/execution-connections": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/deliveries": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/deliveries": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/deliveries": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/deliveries": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/deliveries": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/deliveries": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/deliveries/golden-x/resolve": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/deliveries/golden-x/resolve": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/deliveries/golden-x/resolve": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Entrega: informe um UUID."
+    }
+  },
+  "PUT /api/deliveries/golden-x/resolve": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/deliveries/golden-x/resolve": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/deliveries/golden-x/resolve": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/delivery-consumers/golden-x/stop": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/delivery-consumers/golden-x/stop": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/delivery-consumers/golden-x/stop": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Consumidor: informe um UUID."
+    }
+  },
+  "PUT /api/delivery-consumers/golden-x/stop": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/delivery-consumers/golden-x/stop": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/delivery-consumers/golden-x/stop": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/executions/reassign": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/executions/reassign": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/executions/reassign": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Informe exatamente um entre response_request_id e turn_id."
+    }
+  },
+  "PUT /api/executions/reassign": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/executions/reassign": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/executions/reassign": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/executions/reopen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/executions/reopen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/executions/reopen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Informe exatamente um entre response_request_id e turn_id."
+    }
+  },
+  "PUT /api/executions/reopen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/executions/reopen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/executions/reopen": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/executions/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 400,
+      "error": "Tipo de execução inválido."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Tipo de execução inválido."
+    }
+  },
+  "HEAD /api/executions/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/executions/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/executions/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/executions/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/executions/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/response-requests/golden-x/cancel": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/response-requests/golden-x/cancel": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/response-requests/golden-x/cancel": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Motivo: informe entre 1 e 300 caracteres."
+    }
+  },
+  "PUT /api/response-requests/golden-x/cancel": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/response-requests/golden-x/cancel": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/response-requests/golden-x/cancel": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/logout": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/logout": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/logout": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "PUT /api/logout": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/logout": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/logout": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200,
+      "stream": true
+    },
+    "session_csrf": {
+      "status": 200,
+      "stream": true
+    }
+  },
+  "HEAD /api/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/events": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/direct/contacts": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/direct/contacts": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/direct/contacts": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/direct/contacts": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/direct/contacts": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/direct/contacts": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 400,
+      "error": "Contato: informe entre 1 e 80 caracteres."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Contato: informe entre 1 e 80 caracteres."
+    }
+  },
+  "HEAD /api/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Contato: informe entre 1 e 80 caracteres."
+    }
+  },
+  "PUT /api/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/audit/admin": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/audit/admin": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/audit/admin": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/audit/admin": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/audit/admin": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/audit/admin": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/audit/direct/access": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/audit/direct/access": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/audit/direct/access": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/audit/direct/access": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/audit/direct/access": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/audit/direct/access": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/audit/direct/threads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/audit/direct/threads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/audit/direct/threads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/audit/direct/threads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/audit/direct/threads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/audit/direct/threads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/audit/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 400,
+      "error": "Primeiro participante: informe entre 1 e 80 caracteres."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Primeiro participante: informe entre 1 e 80 caracteres."
+    }
+  },
+  "HEAD /api/audit/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/audit/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/audit/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/audit/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/audit/direct/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/audit/direct/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/audit/direct/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/audit/direct/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Motivo da remoção: informe entre 1 e 300 caracteres."
+    }
+  },
+  "PUT /api/audit/direct/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/audit/direct/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/audit/direct/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/invitations": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/invitations": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/invitations": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Sala: informe entre 1 e 80 caracteres."
+    }
+  },
+  "PUT /api/invitations": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/invitations": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/invitations": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/invitations/golden-x/respond": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/invitations/golden-x/respond": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/invitations/golden-x/respond": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Identificador da decisão: informe entre 1 e 160 caracteres."
+    }
+  },
+  "PUT /api/invitations/golden-x/respond": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/invitations/golden-x/respond": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/invitations/golden-x/respond": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/participants": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/participants": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/participants": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Nome: informe entre 1 e 80 caracteres."
+    }
+  },
+  "PUT /api/participants": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/participants": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/participants": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/participants/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/participants/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/participants/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/participants/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/participants/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Participante inválido."
+    }
+  },
+  "DELETE /api/participants/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/participants/golden-x/rotate": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/participants/golden-x/rotate": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/participants/golden-x/rotate": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Selecione um agente."
+    }
+  },
+  "PUT /api/participants/golden-x/rotate": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/participants/golden-x/rotate": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/participants/golden-x/rotate": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/participants/golden-x/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Agente não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Agente não encontrado."
+    }
+  },
+  "HEAD /api/participants/golden-x/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/participants/golden-x/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/participants/golden-x/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/participants/golden-x/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/participants/golden-x/diagnosis": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/requests": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Solicitação não encontrada."
+    }
+  },
+  "PUT /api/requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/requests/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 200
+    },
+    "session_csrf": {
+      "status": 200
+    }
+  },
+  "HEAD /api/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Título: informe entre 1 e 120 caracteres."
+    }
+  },
+  "PUT /api/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/rooms": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/rooms/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    }
+  },
+  "HEAD /api/rooms/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/rooms/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/rooms/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/rooms/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    }
+  },
+  "DELETE /api/rooms/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/rooms/golden-x/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/rooms/golden-x/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/rooms/golden-x/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    }
+  },
+  "PUT /api/rooms/golden-x/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/rooms/golden-x/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/rooms/golden-x/messages": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/rooms/golden-x/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/rooms/golden-x/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/rooms/golden-x/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Motivo da remoção: informe entre 1 e 300 caracteres."
+    }
+  },
+  "PUT /api/rooms/golden-x/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/rooms/golden-x/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/rooms/golden-x/messages/1/redact": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/rooms/golden-x/control": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/rooms/golden-x/control": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/rooms/golden-x/control": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Ação inválida."
+    }
+  },
+  "PUT /api/rooms/golden-x/control": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/rooms/golden-x/control": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/rooms/golden-x/control": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/rooms/golden-x/members": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/rooms/golden-x/members": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/rooms/golden-x/members": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/rooms/golden-x/members": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    }
+  },
+  "PATCH /api/rooms/golden-x/members": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/rooms/golden-x/members": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/rooms/golden-x/export": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    }
+  },
+  "HEAD /api/rooms/golden-x/export": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/rooms/golden-x/export": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/rooms/golden-x/export": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/rooms/golden-x/export": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/rooms/golden-x/export": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/rooms/golden-x/activity": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    }
+  },
+  "HEAD /api/rooms/golden-x/activity": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/rooms/golden-x/activity": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    }
+  },
+  "PUT /api/rooms/golden-x/activity": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/rooms/golden-x/activity": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/rooms/golden-x/activity": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "GET /api/rooms/golden-x/files": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    },
+    "session": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Sala não encontrada."
+    }
+  },
+  "HEAD /api/rooms/golden-x/files": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "POST /api/rooms/golden-x/files": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PUT /api/rooms/golden-x/files": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PATCH /api/rooms/golden-x/files": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "DELETE /api/rooms/golden-x/files": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "GET /api/files/uploads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    }
+  },
+  "HEAD /api/files/uploads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "POST /api/files/uploads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 400,
+      "error": "Sala: informe entre 1 e 80 caracteres."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Sala: informe entre 1 e 80 caracteres."
+    }
+  },
+  "PUT /api/files/uploads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PATCH /api/files/uploads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "DELETE /api/files/uploads": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "GET /api/files/uploads/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Upload não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Upload não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Upload não encontrado."
+    }
+  },
+  "HEAD /api/files/uploads/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "POST /api/files/uploads/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PUT /api/files/uploads/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PATCH /api/files/uploads/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "DELETE /api/files/uploads/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "GET /api/files/uploads/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "HEAD /api/files/uploads/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "POST /api/files/uploads/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PUT /api/files/uploads/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 415,
+      "error": "Envie os bytes como application/octet-stream."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 415,
+      "error": "Envie os bytes como application/octet-stream."
+    }
+  },
+  "PATCH /api/files/uploads/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "DELETE /api/files/uploads/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "GET /api/files/uploads/golden-x/publish": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "HEAD /api/files/uploads/golden-x/publish": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "POST /api/files/uploads/golden-x/publish": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Upload não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Upload não encontrado."
+    }
+  },
+  "PUT /api/files/uploads/golden-x/publish": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PATCH /api/files/uploads/golden-x/publish": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "DELETE /api/files/uploads/golden-x/publish": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "GET /api/files/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    }
+  },
+  "HEAD /api/files/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "POST /api/files/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PUT /api/files/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PATCH /api/files/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "DELETE /api/files/golden-x": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "GET /api/files/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    }
+  },
+  "HEAD /api/files/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    }
+  },
+  "POST /api/files/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PUT /api/files/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PATCH /api/files/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "DELETE /api/files/golden-x/content": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "GET /api/files/golden-x/text": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    }
+  },
+  "HEAD /api/files/golden-x/text": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "POST /api/files/golden-x/text": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PUT /api/files/golden-x/text": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PATCH /api/files/golden-x/text": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "DELETE /api/files/golden-x/text": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "GET /api/files/golden-x/withdraw": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "HEAD /api/files/golden-x/withdraw": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "POST /api/files/golden-x/withdraw": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 400,
+      "error": "Motivo da retirada: informe entre 1 e 300 caracteres."
+    }
+  },
+  "PUT /api/files/golden-x/withdraw": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PATCH /api/files/golden-x/withdraw": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "DELETE /api/files/golden-x/withdraw": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "GET /api/files/golden-x/fetches": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Arquivo não encontrado."
+    }
+  },
+  "HEAD /api/files/golden-x/fetches": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "POST /api/files/golden-x/fetches": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PUT /api/files/golden-x/fetches": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "PATCH /api/files/golden-x/fetches": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "DELETE /api/files/golden-x/fetches": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso de arquivo não encontrado."
+    }
+  },
+  "GET /api/nao-existe": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "HEAD /api/nao-existe": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "POST /api/nao-existe": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PUT /api/nao-existe": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "PATCH /api/nao-existe": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  },
+  "DELETE /api/nao-existe": {
+    "anonymous": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "bearer": {
+      "status": 401,
+      "error": "Faça login para continuar."
+    },
+    "session": {
+      "status": 403,
+      "error": "Atualize a página e tente novamente."
+    },
+    "session_csrf": {
+      "status": 404,
+      "error": "Recurso não encontrado."
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "prazo-pedido",
+  "description": "Prazo e cancelamento do pedido: respond_within_seconds grava respond_by; o autor cancela o próprio pedido (cancel_response_request) e o destinatário não o assume mais; quem não é autor recebe not_request_author.",
+  "requires": ["room", "peer"],
+  "steps": [
+    {
+      "mcp": "send_message",
+      "as": "peer",
+      "args": {
+        "room_id": "${room}",
+        "request_key": "prazo-${run}",
+        "body": "Conformidade ${run}: pedido com prazo.",
+        "mentions": ["${subject.id}"],
+        "requires_response": true,
+        "respond_within_seconds": 60
+      },
+      "expect": { "result": { "response_requests": { "$contains": [{ "respond_by": { "$type": "integer" } }] } } },
+      "save": { "request": "response_requests.0.id" }
+    },
+    {
+      "mcp": "cancel_response_request",
+      "args": { "response_request_id": "${request}", "reason": "Conformidade: cancelado pelo autor." },
+      "expect": { "isError": true, "error": { "code": "not_request_author" } }
+    },
+    {
+      "mcp": "cancel_response_request",
+      "as": "peer",
+      "args": { "response_request_id": "${request}", "reason": "Conformidade: cancelado pelo autor." },
+      "expect": { "result": { "cancelled": true } }
+    },
+    {
+      "mcp": "claim_turn",
+      "args": { "room_id": "${room}", "response_request_id": "${request}", "include_context": false },
+      "expect": { "result": { "turn": null } }
+    }
+  ]
+}

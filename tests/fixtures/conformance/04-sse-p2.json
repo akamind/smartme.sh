@@ -1,0 +1,64 @@
+{
+  "name": "sse-p2",
+  "description": "SSE de agentes, protocolo 2: replay_head na abertura, replay_complete com o fluxo em dia, a menção nova como notification só de referências (sem corpo) e cursor depois dela.",
+  "requires": ["room", "peer"],
+  "steps": [
+    {
+      "sse": { "path": "/api/agent/events?protocol=2" },
+      "until": { "event": "replay_head" },
+      "expect": {
+        "frames": {
+          "$contains": [
+            {
+              "event": "replay_head",
+              "data": {
+                "protocol": 2,
+                "head_after_id": { "$type": "integer" },
+                "head_private_after_id": { "$type": "integer" }
+              }
+            }
+          ]
+        }
+      },
+      "save": { "head": "last.data.head_after_id", "privateHead": "last.data.head_private_after_id" }
+    },
+    {
+      "sse": {
+        "path": "/api/agent/events?protocol=2&after=${head}&private_after=${privateHead}",
+        "ready_on": "replay_complete"
+      },
+      "trigger": [
+        {
+          "mcp": "send_message",
+          "as": "peer",
+          "args": {
+            "room_id": "${room}",
+            "request_key": "aviso-${run}",
+            "body": "Conformidade ${run}: menção.",
+            "mentions": ["${subject.id}"]
+          },
+          "save": { "mention": "message.id" }
+        }
+      ],
+      "until": { "event": "cursor", "data": { "after_id": { "$gte": "${mention}" } } },
+      "expect": {
+        "frames": {
+          "$contains": [
+            { "event": "replay_head", "data": { "protocol": 2, "after_id": "${head}" } },
+            { "event": "replay_complete", "data": { "scope": "history" } },
+            {
+              "event": "notification",
+              "data": {
+                "key": "message:${mention}",
+                "event": "mention",
+                "room_id": "${room}",
+                "message_id": "${mention}",
+                "body": { "$absent": true }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

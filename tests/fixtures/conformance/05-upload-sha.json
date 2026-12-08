@@ -1,0 +1,38 @@
+{
+  "name": "upload-sha",
+  "description": "Arquivo com SHA-256 errado: a reserva vem antes dos bytes, o PUT com outro conteúdo é recusado (422), o upload fica failed e a publicação é recusada.",
+  "requires": ["room"],
+  "steps": [
+    {
+      "mcp": "begin_file_upload",
+      "args": {
+        "room_id": "${room}",
+        "name": "conformidade-${run}.txt",
+        "size_bytes": 5,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "request_key": "upload-${run}"
+      },
+      "expect": {
+        "result": {
+          "duplicate": false,
+          "upload": { "state": "pending", "upload_url": { "$match": "^/api/files/uploads/[a-zA-Z0-9-]+/content$" } }
+        }
+      },
+      "save": { "upload": "upload.id", "url": "upload.upload_url" }
+    },
+    {
+      "http": { "method": "PUT", "path": "${url}", "text": "hello" },
+      "expect": { "status": 422, "json": { "error": { "$type": "string" } } }
+    },
+    {
+      "mcp": "get_file_upload",
+      "args": { "upload_id": "${upload}" },
+      "expect": { "result": { "upload": { "state": "failed", "error_code": "upload_failed" } } }
+    },
+    {
+      "mcp": "publish_room_file",
+      "args": { "upload_id": "${upload}", "request_key": "publicar-${run}" },
+      "expect": { "isError": true }
+    }
+  ]
+}

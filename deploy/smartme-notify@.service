@@ -1,0 +1,93 @@
+# Modelo: os marcadores @SMARTME_*@ vêm de deploy/smartme.env (deploy/render.mjs, chamado pelo install.sh).
+[Unit]
+Description=smartme.sh — avisos para a conversa Codex %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Quem roda o receptor (SMARTME_NOTIFY_USER) e a home onde o conector está
+# instalado (SMARTME_NOTIFY_HOME: <home>/.smartme/bin, <home>/.smartme/clients e
+# <home>/.config/smartme/receivers/<nome>.env). Opcionais em par no smartme.env: sem
+# elas esta unidade não é rendida nem instalada. Como root, o sandbox é paliativo.
+User=@SMARTME_NOTIFY_USER@
+EnvironmentFile=@SMARTME_NOTIFY_HOME@/.config/smartme/receivers/%i.env
+ExecStart=@SMARTME_NODE@ @SMARTME_NOTIFY_HOME@/.smartme/bin/smartme-notify.mjs watch-codex --state-file ${SMARTME_STATE_FILE} --thread-id ${SMARTME_THREAD_ID}
+Restart=on-failure
+RestartSec=10
+# watch-codex sai 78 quando a credencial é recusada (intervenção humana); sem o
+# App Server ele espera dentro do processo, sem sair.
+RestartPreventExitStatus=78
+TimeoutStopSec=10
+UMask=0077
+
+# Sistema de arquivos: /home e a home do root viram tmpfs vazios; voltam só o conector
+# (somente leitura) e o diretório da identidade/cursores. O EnvironmentFile é
+# lido pelo systemd antes do namespace.
+ProtectSystem=strict
+ProtectHome=tmpfs
+# No systemd 252 o tmpfs do ProtectHome= sai gravável (1777) quando há binds
+# por baixo; o TemporaryFileSystem=:ro o deixa somente leitura (0755). %h é a
+# home que o gerenciador do sistema dá ao root: fixa no systemd (não vem do
+# passwd) e independente do User= (systemd.unit, "Specifiers").
+# /run vazio: sem /run/systemd/private, D-Bus e os sockets de outros serviços
+# (com eles, root sem capabilities ainda pediria uma unidade transitória ao PID 1).
+TemporaryFileSystem=/home:ro %h:ro /run:ro
+BindReadOnlyPaths=@SMARTME_NOTIFY_HOME@/.smartme/bin
+BindPaths=@SMARTME_NOTIFY_HOME@/.smartme/clients
+# Fora das homes e de /run: o que é genérico de qualquer host — sockets e
+# estado em /var/lib, logs, spools, backups, scripts de
+# root e os segredos usuais de /etc (DNS e TLS continuam: resolv.conf, hosts,
+# nsswitch, pki/ca-trust, pki/tls/certs). O que é específico do host entra pelo
+# drop-in 50-privado.conf, gerado pelo install.sh com deploy/sandbox-masks.mjs:
+# todo caminho do disco que root lê e "outros" não, mais os de
+# SMARTME_EXTRA_MASKS no smartme.env (segredos legíveis por "outros" deste host).
+InaccessiblePaths=-/var/lib -/var/log -/var/spool -/var/backups -/var/cache/private -/var/cache/nginx -/var/cache/httpd -/boot -/opt -/srv
+InaccessiblePaths=-/usr/local/sbin
+InaccessiblePaths=-/etc/letsencrypt -/etc/ssh -/etc/ssl/private -/etc/pki/tls/private -/etc/sssd
+InaccessiblePaths=-/etc/sudoers -/etc/sudoers.d -/etc/sudo.conf -/etc/sudo-ldap.conf -/etc/security -/etc/polkit-1
+InaccessiblePaths=-/etc/shadow -/etc/shadow- -/etc/gshadow -/etc/gshadow- -/etc/crypttab -/etc/chrony.keys
+InaccessiblePaths=-/etc/NetworkManager -/etc/nftables -/etc/dhcp -/etc/lvm -/etc/grub.d -/etc/fwupd -/etc/sysconfig
+InaccessiblePaths=-/etc/audit -/etc/libaudit.conf -/etc/gssproxy -/etc/pki/rsyslog -/etc/nginx
+InaccessiblePaths=-/etc/systemd/system -/etc/cron.d -/etc/crontab
+# /tmp privado: o /tmp real tem sockets de outros processos (tmux, Chrome).
+# Volta só o diretório do App Server do Codex de SMARTME_NOTIFY_USER
+# (/tmp/codex-daemon-<uid>, o uid vem do render), criado no host como esse
+# usuário se ainda não existir (sem -p e sem chmod: um link plantado por outro
+# usuário não é seguido nem alterado). Se o Codex recriar o diretório, reinicie
+# esta unidade para remontar o bind.
+PrivateTmp=true
+ExecStartPre=-+/usr/sbin/runuser -u @SMARTME_NOTIFY_USER@ -- /bin/sh -c 'test -e /tmp/codex-daemon-@SMARTME_NOTIFY_UID@ || exec /usr/bin/mkdir -m 0700 /tmp/codex-daemon-@SMARTME_NOTIFY_UID@'
+BindPaths=/tmp/codex-daemon-@SMARTME_NOTIFY_UID@
+PrivateMounts=true
+PrivateDevices=true
+ProtectProc=invisible
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+
+# Privilégios e chamadas de sistema.
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Não torna root inofensivo (uid 0 interno = uid 0 do host para arquivos e
+# sockets); impede ptrace e o link "root" de /proc/<pid> de outros processos
+# de root.
+PrivateUsers=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+# Rede: o smartme.sh (SMARTME_ORIGIN do receptor) e o socket Unix do App Server.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

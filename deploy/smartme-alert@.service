@@ -1,0 +1,49 @@
+# Modelo: os marcadores @SMARTME_*@ vêm de deploy/smartme.env (deploy/render.mjs, chamado pelo install.sh).
+[Unit]
+Description=smartme.sh — alerta de falha de %i
+# Sem dependências: o alerta precisa sair mesmo com o smartme.sh parado.
+# Acionada por OnFailure=smartme-alert@%N.service em smartme.service,
+# smartme-agent@.service e smartme-backup.service; %i é o nome da unidade sem sufixo.
+
+[Service]
+Type=oneshot
+# Sem root (1.14.1): usuário dinâmico, com os grupos suplementares de SMARTME_ALERT_GROUPS (por
+# exemplo o que lê a configuração do sendmail do host). Precisa só de systemctl show (D-Bus),
+# systemd-cat (socket do journal) e do sendmail.
+DynamicUser=yes
+SupplementaryGroups=@SMARTME_ALERT_GROUPS_UNIT@
+# Só para o texto do aviso de smartme-backup (onde fica o último backup bom).
+Environment=SMARTME_BACKUP_DIR=@SMARTME_BACKUP_DIR@/auto
+ExecStart=/usr/local/sbin/smartme-alert %i
+StateDirectory=smartme-alert
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=90
+
+# Precisa só de systemctl show, systemd-cat e do sendmail do host (msmtp).
+ProtectSystem=strict
+ProtectHome=tmpfs
+# No systemd 252 o tmpfs do ProtectHome= sai gravável (1777) quando há binds
+# por baixo; o TemporaryFileSystem=:ro o deixa somente leitura (0755). %h é a
+# home que o gerenciador do sistema dá ao root: fixa no systemd (não vem do
+# passwd) e independente do User= (systemd.unit, "Specifiers").
+TemporaryFileSystem=/home:ro %h:ro
+PrivateTmp=true
+PrivateMounts=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

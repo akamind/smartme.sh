@@ -1,0 +1,285 @@
+{
+  "store_prototype": {
+    "acceptingWork": 0,
+    "active": 1,
+    "activeJoinInvite": 1,
+    "activity": 1,
+    "activityPage": 1,
+    "activityRows": 2,
+    "addSession": 1,
+    "admin": 1,
+    "adminAuditInternal": 4,
+    "adminAuditLog": 1,
+    "adminDeliveries": 2,
+    "all": 1,
+    "applyMemberRoleInternal": 5,
+    "askQuestion": 3,
+    "assertKnownSchema": 0,
+    "assertLeaseArgs": 3,
+    "assignExecutionConnection": 2,
+    "auditActor": 1,
+    "auditDirectMessages": 2,
+    "auditDirectThreads": 1,
+    "auditPage": 4,
+    "authenticateToken": 1,
+    "authorizeOperation": 2,
+    "availableNickname": 2,
+    "canUpdateSummary": 2,
+    "cancelResponseRequest": 2,
+    "claimDeliveries": 2,
+    "claimTurn": 1,
+    "clearCoordinatorInternal": 1,
+    "close": 0,
+    "closeInternal": 2,
+    "closeSession": 1,
+    "configureRoom": 3,
+    "connectionDiagnosis": 1,
+    "connectionHeartbeat": 2,
+    "connectionPresence": 1,
+    "connectionRequestStatus": 1,
+    "contactActor": 1,
+    "contactPair": 2,
+    "contacts": 1,
+    "control": 3,
+    "coordinatorInput": 2,
+    "createJoinInvite": 2,
+    "createPrincipal": 2,
+    "createRoom": 2,
+    "currentPrincipal": 1,
+    "decideConnectionRequest": 3,
+    "decideJoin": 3,
+    "deleteSessionByToken": 1,
+    "deliveryRetentionRules": 1,
+    "deliveryStats": 0,
+    "deliveryStreamState": 2,
+    "directAuditAccessLog": 1,
+    "directContacts": 1,
+    "directMessages": 2,
+    "directMessagesForPanel": 3,
+    "dismissRequestsInternal": 3,
+    "dismissResponseRequest": 2,
+    "endIdleSessions": 0,
+    "endSessionInternal": 1,
+    "event": 2,
+    "events": 2,
+    "executionContext": 4,
+    "executionEvents": 2,
+    "expireJoins": 0,
+    "expireRequests": 1,
+    "failTurn": 4,
+    "fileFetches": 2,
+    "get": 1,
+    "guardContent": 2,
+    "holderKey": 1,
+    "humanByUsername": 1,
+    "inbox": 1,
+    "invitationFailure": 1,
+    "inviteToRoom": 2,
+    "issueListenCredential": 1,
+    "jobDeliveryStates": 2,
+    "joinStatus": 1,
+    "leaseGrant": 4,
+    "leaseHeld": 3,
+    "leaveRoom": 2,
+    "ledgerRoomPage": 2,
+    "listConnectionRequests": 1,
+    "listConnectionRoutes": 2,
+    "listConnections": 2,
+    "listDeliveries": 2,
+    "listInvitations": 1,
+    "listJoinInvites": 1,
+    "listJoins": 1,
+    "listResponseRequests": 1,
+    "maxDirectMessageId": 0,
+    "maxMessageId": 0,
+    "member": 2,
+    "mentioned": 2,
+    "messageMentions": 4,
+    "messagesAfterId": 1,
+    "migrate": 0,
+    "nicknameEvents": 1,
+    "observeConnectionTransport": 2,
+    "onConnectionEnded": 2,
+    "onSessionCredentialEnded": 1,
+    "openDeliveryConsumer": 2,
+    "participantDiagnosis": 2,
+    "participantPresence": 1,
+    "pauseInternal": 2,
+    "postFreeMessage": 3,
+    "postMessage": 3,
+    "principal": 1,
+    "principalsByCreation": 0,
+    "privateEvent": 2,
+    "privateInbox": 1,
+    "privateInboxPage": 1,
+    "privateRows": 2,
+    "publicInvitation": 1,
+    "purgeStorageInternal": 0,
+    "reassignExecution": 2,
+    "recordConnection": 2,
+    "recordExecutionEvent": 1,
+    "recordFileFetch": 3,
+    "recordRequestOutcome": 2,
+    "redactDirectMessage": 2,
+    "redactFile": 2,
+    "redactMessage": 3,
+    "redactionWriteInternal": 1,
+    "refreshInvitations": 0,
+    "refreshInvitationsInternal": 0,
+    "refuseLateResult": 3,
+    "reopenExecution": 2,
+    "replayHead": 1,
+    "replies": 1,
+    "reportDeliveryAttempt": 2,
+    "requestConnection": 3,
+    "requestJoin": 2,
+    "requestTurn": 3,
+    "resolveDelivery": 2,
+    "resolveInvitationInternal": 2,
+    "respondInvitation": 2,
+    "responseRequestViews": 2,
+    "retention": 0,
+    "retryStoragePurge": 0,
+    "revokeConnection": 2,
+    "revokeJoinInvite": 2,
+    "roomDetail": 2,
+    "roomList": 1,
+    "roomMessagesForExport": 1,
+    "roomPermissions": 2,
+    "rotateToken": 2,
+    "run": 1,
+    "schemaVersion": 0,
+    "sendDirectMessage": 2,
+    "session": 1,
+    "sessionPresence": 1,
+    "setConnectionRoom": 3,
+    "setConnectionRoute": 2,
+    "setMember": 4,
+    "setNickname": 2,
+    "setPresence": 2,
+    "settleJobDeliveries": 2,
+    "settleStoppedDeliveries": 2,
+    "skipTurn": 2,
+    "stampConnectionSeenInternal": 3,
+    "statement": 1,
+    "stopDeliveryConsumer": 2,
+    "streamClosure": 1,
+    "sweep": 0,
+    "touchActivity": 1,
+    "trackDeliveryStream": 2,
+    "turnRequestStatus": 3,
+    "turnStatus": 3,
+    "tx": 1,
+    "updatePrincipal": 3,
+    "useJoinInvite": 2,
+    "validateArtifactReview": 2,
+    "whoami": 1,
+    "withDeliveredTo": 3
+  },
+  "store_prototype_count": 175,
+  "exports": {
+    "src/store.mjs": {
+      "AppError": {
+        "type": "function",
+        "arity": 3
+      },
+      "MIGRATIONS": {
+        "type": "object",
+        "value": [
+          {
+            "version": 9,
+            "idempotent": true
+          },
+          {
+            "version": 10,
+            "idempotent": true
+          },
+          {
+            "version": 11,
+            "idempotent": true
+          },
+          {
+            "version": 12,
+            "idempotent": true
+          }
+        ]
+      },
+      "SCHEMA_VERSION": {
+        "type": "number",
+        "value": 12
+      },
+      "Store": {
+        "type": "function",
+        "arity": 1
+      },
+      "assertMigrationLadder": {
+        "type": "function",
+        "arity": 1
+      },
+      "digest": {
+        "type": "function",
+        "arity": 1
+      },
+      "ensure": {
+        "type": "function",
+        "arity": 4
+      },
+      "publicMessage": {
+        "type": "function",
+        "arity": 1
+      },
+      "publicPrincipal": {
+        "type": "function",
+        "arity": 1
+      },
+      "secret": {
+        "type": "function",
+        "arity": 0
+      },
+      "str": {
+        "type": "function",
+        "arity": 2
+      }
+    },
+    "src/http.mjs": {
+      "createHandler": {
+        "type": "function",
+        "arity": 1
+      },
+      "requestDeadlines": {
+        "type": "object",
+        "value": {
+          "headersMs": 10000,
+          "bodyMs": 15000,
+          "uploadMs": 600000
+        }
+      }
+    },
+    "src/mcp.mjs": {
+      "dispatchMcp": {
+        "type": "function",
+        "arity": 3
+      },
+      "dispatchMcpBatch": {
+        "type": "function",
+        "arity": 3
+      },
+      "mcpFailed": {
+        "type": "function",
+        "arity": 1
+      },
+      "mcpMetricLabel": {
+        "type": "function",
+        "arity": 1
+      },
+      "protocolVersions": {
+        "type": "object",
+        "value": [
+          "2025-03-26",
+          "2025-06-18",
+          "2025-11-25"
+        ]
+      }
+    }
+  }
+}

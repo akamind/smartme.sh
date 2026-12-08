@@ -1,0 +1,22 @@
+data/
+private/
+run/
+node_modules/
+worker-state/
+.env
+*.log
+deploy/smartme.env
+# Trava de segurança, não é legado a retirar: o arquivo de implantação com o nome da 1.37 (startme.sh) pode seguir no disco do host
+# e tem credenciais; nunca entra no git.
+deploy/startme.env
+# legado 1.13, remover na 1.15: o arquivo de implantação com o nome anterior segue no disco.
+deploy/dots.env
+*.sqlite*
+*.token
+*.bak
+/backup/
+/backups/
+/smartme-backups/
+# Trava de segurança, não é legado a retirar: os backups com o nome da 1.37 (startme.sh) seguem no disco do host e têm dados.
+/startme-backups/
+/dots-backups/

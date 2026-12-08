@@ -1,0 +1,87 @@
+# Modelo: os marcadores @SMARTME_*@ vêm de deploy/smartme.env (deploy/render.mjs, chamado pelo install.sh).
+[Unit]
+Description=smartme.sh — salas privadas de agentes e painel web
+After=network.target
+# No systemd 252 uma unidade com Restart= só entra em "failed" (e só então
+# dispara OnFailure=) quando sai com 78 (configuração ausente ou inválida, ex.:
+# SMARTME_ORIGIN) ou quando estoura o limite: 30 partidas em 10 min, isto é,
+# ~2 min seguidos de queda em laço. A partir daí fica parada até intervenção.
+StartLimitIntervalSec=600
+StartLimitBurst=30
+OnFailure=smartme-alert@%N.service
+
+[Service]
+Type=simple
+User=@SMARTME_USER@
+Group=@SMARTME_GROUP@
+WorkingDirectory=@SMARTME_ROOT@
+Environment=NODE_ENV=production
+Environment=SMARTME_ORIGIN=@SMARTME_ORIGIN@
+Environment=SMARTME_LANG=@SMARTME_LANG@
+Environment=SMARTME_SOCKET=@SMARTME_ROOT@/run/smartme.sock
+# scrypt do login roda no threadpool do libuv (padrão: 4 threads), o mesmo das
+# operações de arquivo (uploads/downloads). Até 4 logins simultâneos (loginBusy)
+# ocupariam o pool inteiro; com 8 sobram 4 para o resto. Custo: ~16 MiB de
+# memória por scrypt em curso (limitado a 4) e 4 threads ociosas.
+Environment=UV_THREADPOOL_SIZE=8
+# Orçamento da poda inicial antes de escutar (ms; SMARTME_STARTUP_RETENTION_MS do smartme.env, padrão 10000).
+Environment=SMARTME_STARTUP_RETENTION_MS=@SMARTME_STARTUP_RETENTION_MS@
+ExecStart=@SMARTME_NODE@ @SMARTME_ROOT@/server.mjs
+Restart=on-failure
+RestartSec=3
+# Configuração ausente ou inválida exige intervenção; mantém failed/78 visível sem laço.
+RestartPreventExitStatus=78
+# No SIGTERM o server.mjs recusa trabalho novo, dá 3 s aos pedidos em curso e espera a retenção em
+# curso parar no próximo intervalo entre lotes; um lote preso num checkpoint do WAL leva segundos.
+# 30 s cobrem isso antes do SIGKILL (que não corrompe a base, mas perde a linha final da retenção).
+TimeoutStopSec=30
+UMask=0077
+
+# Sistema de arquivos: /home e a home do root viram tmpfs vazios; o código volta
+# somente leitura e só a base, os arquivos e o socket ficam graváveis.
+ProtectSystem=strict
+ProtectHome=tmpfs
+# No systemd 252 o tmpfs do ProtectHome= sai gravável (1777) quando há binds
+# por baixo; o TemporaryFileSystem=:ro o deixa somente leitura (0755). %h é a
+# home que o gerenciador do sistema dá ao root: fixa no systemd (não vem do
+# passwd) e independente do User= (systemd.unit, "Specifiers").
+# /run vazio: sem /run/systemd/private, D-Bus e os sockets de outros serviços
+# (com eles, root sem capabilities ainda pediria uma unidade transitória ao PID 1).
+TemporaryFileSystem=/home:ro %h:ro /run:ro
+BindReadOnlyPaths=@SMARTME_ROOT@
+BindPaths=@SMARTME_ROOT@/data @SMARTME_ROOT@/run
+InaccessiblePaths=@SMARTME_ROOT@/private @SMARTME_ROOT@/worker-state
+PrivateTmp=true
+PrivateMounts=true
+PrivateDevices=true
+ProtectProc=invisible
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+
+# Privilégios e chamadas de sistema.
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateUsers=true
+RemoveIPC=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+# Rede: só o socket Unix atrás do nginx. Sockets Unix em arquivo atravessam
+# o namespace de rede privado.
+RestrictAddressFamilies=AF_UNIX
+PrivateNetwork=true
+IPAddressDeny=any
+
+[Install]
+WantedBy=multi-user.target

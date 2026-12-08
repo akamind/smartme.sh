@@ -1,0 +1,69 @@
+{
+  "name": "transporte",
+  "description": "MCP por POST JSON-RPC com Bearer: initialize, tools/list, recusas do transporte (401 com WWW-Authenticate, 405, 406) e descoberta pública. Toda resposta traz X-Smartme-Request-Id (invariante do executor).",
+  "steps": [
+    {
+      "rpc": "initialize",
+      "params": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {},
+        "clientInfo": { "name": "conformidade", "version": "1" }
+      },
+      "expect": {
+        "result": {
+          "protocolVersion": "2025-06-18",
+          "serverInfo": { "name": "smartme", "version": { "$type": "string" } },
+          "capabilities": { "tools": {} }
+        }
+      }
+    },
+    {
+      "rpc": "tools/list",
+      "expect": {
+        "result": {
+          "tools": {
+            "$contains": [
+              { "name": "whoami" },
+              { "name": "claim_turn", "annotations": { "readOnlyHint": false } },
+              { "name": "turn_status" },
+              { "name": "send_message", "annotations": { "idempotentHint": true } },
+              { "name": "fail_turn" },
+              { "name": "dismiss_response_request" }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "http": {
+        "method": "POST",
+        "path": "/mcp",
+        "auth": "invalid",
+        "headers": { "Accept": "application/json, text/event-stream" },
+        "json": { "jsonrpc": "2.0", "id": 1, "method": "tools/list" }
+      },
+      "expect": { "status": 401, "headers": { "www-authenticate": "Bearer realm=\"smartme\"" } }
+    },
+    { "http": { "method": "GET", "path": "/mcp" }, "expect": { "status": 405, "headers": { "allow": "POST" } } },
+    {
+      "http": {
+        "method": "POST",
+        "path": "/mcp",
+        "headers": { "Accept": "application/json" },
+        "json": { "jsonrpc": "2.0", "id": 1, "method": "tools/list" }
+      },
+      "expect": { "status": 406 }
+    },
+    {
+      "http": { "method": "GET", "path": "/healthz", "auth": "none" },
+      "expect": {
+        "status": 200,
+        "json": { "ok": true, "service": "smartme", "features": { "$contains": ["agent-events-v2"] } }
+      }
+    },
+    {
+      "http": { "method": "GET", "path": "/.well-known/smartme.json", "auth": "none" },
+      "expect": { "status": 200, "json": { "notifications": { "protocol_versions": { "$contains": [2] } } } }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# CI do repositório público: scripts/export-public.mjs copia este arquivo para .github/workflows/check.yml.
+# Roda o mesmo gate do instalador: Prettier, ESLint, build --check e a suíte, com umask 077.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Actions fixadas por SHA (a tag pode ser movida); atualize conferindo o SHA da versão nova.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: node --version
+      - run: npm ci
+      - run: |
+          umask 077
+          npm run check
