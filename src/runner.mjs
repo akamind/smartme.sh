@@ -4,12 +4,20 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { msg } from './i18n.mjs';
 
-export function responseSchema(otherAgents, { allowSilence = false } = {}) {
+// Teto do texto bruto e, abaixo dele, o saldo da sala limitada, que o Store desconta do texto aparado em
+// unidades UTF-16. O maxLength do schema conta pontos de código: é só a indicação ao modelo.
+const maxResponse = 12000;
+const responseLimit = chars => Math.min(maxResponse, chars ?? maxResponse);
+const responseOptions = context => ({
+  allowSilence: context.room?.free_sending === true,
+  charsRemaining: context.room?.chars_remaining,
+});
+export function responseSchema(otherAgents, { allowSilence = false, charsRemaining } = {}) {
   return {
     type: 'object',
     additionalProperties: false,
     properties: {
-      body: { type: 'string', minLength: allowSilence ? 0 : 1, maxLength: 12000 },
+      body: { type: 'string', minLength: allowSilence ? 0 : 1, maxLength: responseLimit(charsRemaining) },
       kind: { type: 'string', enum: ['message', 'question', 'conclusion'] },
       requires_response: { type: 'boolean' },
       recipient_id: { type: ['string', 'null'], enum: [null, ...otherAgents.map(a => a.id)] },
@@ -95,13 +103,13 @@ export function cliArgs(provider, schema, schemaFile) {
     ];
   throw new Error(String(msg('services.worker.unsupportedProvider')));
 }
-function validateResponse(value, otherAgents, { allowSilence = false } = {}) {
+function validateResponse(value, otherAgents, { allowSilence = false, charsRemaining } = {}) {
   if (allowSilence && typeof value?.respond !== 'boolean')
     throw new Error(String(msg('services.worker.invalidResponse')));
   if (allowSilence && value.respond === false) {
     if (
       typeof value.body !== 'string' ||
-      value.body.length > 12000 ||
+      value.body.length > responseLimit(charsRemaining) ||
       !['message', 'question', 'conclusion'].includes(value.kind) ||
       value.requires_response !== false ||
       value.recipient_id !== null
@@ -113,7 +121,8 @@ function validateResponse(value, otherAgents, { allowSilence = false } = {}) {
     !value ||
     typeof value.body !== 'string' ||
     !value.body.trim() ||
-    value.body.length > 12000 ||
+    value.body.length > maxResponse ||
+    value.body.trim().length > responseLimit(charsRemaining) ||
     !['message', 'question', 'conclusion'].includes(value.kind) ||
     typeof value.requires_response !== 'boolean'
   )
@@ -165,10 +174,11 @@ export async function runWorkerStep({
   identity,
   workspace,
   license = 'token',
+  dispatchGuard = false,
   isStopping = () => false,
   log = () => {},
 }) {
-  let context, accessError;
+  let context, accessError, lease;
   const report = (event, extra = {}) => log(JSON.stringify({ component: 'smartme-worker', event, provider, ...extra }));
   const invoke = async (name, args) => {
     if (accessError) throw accessError;
@@ -179,23 +189,22 @@ export async function runWorkerStep({
       throw error;
     }
   };
-  const retry = async (name, args) => {
-    try {
-      return await invoke(name, args);
-    } catch (error) {
-      if (isWorkerAccessRefused(error)) throw error;
-      return invoke(name, args);
-    }
-  };
+  // O transporte repete falhas transitórias com os mesmos argumentos. Repetir aqui
+  // duplicaria tentativas encerradas e até recusas definitivas do servidor.
   try {
     if (isStopping()) return { worked: false };
     context = await invoke('claim_turn', license === 'credential' ? { license } : {});
     if (!context?.turn) return { worked: false };
-    // Licença credential: nenhum token; os envios levam só turn_id. A repetição de um claim cuja
+    // Licença credential: nenhum token. A repetição de um claim cuja
     // resposta se perdeu, ou o reinício no meio do trabalho, devolve o mesmo trabalho com
     // already_claimed e o prazo de origem: segue como um claim normal.
-    const token = typeof context.turn.token === 'string' ? { turn_token: context.turn.token } : {},
-      lease = { turn_id: context.turn.id, ...token };
+    // O despacho muda na retomada. Todas as chamadas, inclusive fail_turn, se referem
+    // à mesma geração que o worker recebeu. Servidores antigos não publicam a opção.
+    const grant = {
+      ...(typeof context.turn.token === 'string' ? { turn_token: context.turn.token } : {}),
+      ...(dispatchGuard ? { expected_dispatch_seq: context.turn.dispatch_seq } : {}),
+    };
+    lease = { turn_id: context.turn.id, ...grant };
     if (isStopping() || !(await invoke('turn_status', lease)).active)
       throw new Error(String(msg('services.worker.interruptedBeforeStart')));
     report('started', context.already_claimed === true ? { already_claimed: true } : {});
@@ -209,13 +218,23 @@ export async function runWorkerStep({
         isActive: async () => !isStopping() && (await invoke('turn_status', lease)).active,
       }),
       context.other_agents,
-      { allowSilence: context.room?.free_sending === true },
+      responseOptions(context),
     );
     if (isStopping() || !(await invoke('turn_status', lease)).active)
       throw new Error(String(msg('services.worker.interrupted')));
     if (response.respond === false) {
-      const dismissed = await retry('dismiss_response_request', { response_request_id: context.turn.id, ...token });
-      report('dismissed');
+      // request_turn também cria turnos voluntários em sala livre. Em servidores
+      // anteriores à distinção, skip_turn reconhece os dois tipos de trabalho.
+      if (!context.response_request_id) {
+        const skipped = await invoke('skip_turn', lease);
+        report(skipped.skipped ? 'skipped' : 'request_closed');
+        return { worked: true, skipped: !!skipped.skipped };
+      }
+      const dismissed = await invoke('dismiss_response_request', {
+        response_request_id: context.response_request_id,
+        ...grant,
+      });
+      report(dismissed.dismissed ? 'dismissed' : 'request_closed');
       return { worked: true, dismissed: !!dismissed.dismissed };
     }
     const args = {
@@ -227,18 +246,17 @@ export async function runWorkerStep({
       requires_response: response.requires_response,
       ...(response.recipient_id ? { recipient_id: response.recipient_id } : {}),
     };
-    await retry('send_message', args);
+    await invoke('send_message', args);
     report('published');
     return { worked: true, published: true };
   } catch {
-    // O monitor do subprocesso pode ter recebido401/403 e encerrado o executor.
+    // O monitor do subprocesso pode ter recebido 401/403 e encerrado o executor.
     // Não faça fail_turn nem nova tentativa com uma credencial já recusada.
     if (accessError) throw accessError;
-    if (context?.turn)
+    if (lease)
       try {
         await invoke('fail_turn', {
-          turn_id: context.turn.id,
-          ...(typeof context.turn.token === 'string' ? { turn_token: context.turn.token } : {}),
+          ...lease,
           // Motivo gravado no turno (turns.error): na língua da instalação.
           error: String(msg('services.worker.failed')),
         });
@@ -251,8 +269,8 @@ export async function runWorkerStep({
 }
 async function runAgent({ provider, binary, context, identity, workspace, isActive }) {
   mkdirSync(workspace, { recursive: true, mode: 0o700 });
-  const allowSilence = context.room?.free_sending === true;
-  const schema = responseSchema(context.other_agents, { allowSilence }),
+  const options = responseOptions(context);
+  const schema = responseSchema(context.other_agents, options),
     schemaFile = join(workspace, `schema-${randomUUID()}.json`);
   writeFileSync(schemaFile, JSON.stringify(schema), { mode: 0o600 });
   try {
@@ -267,8 +285,8 @@ async function runAgent({ provider, binary, context, identity, workspace, isActi
         stdio: ['pipe', 'pipe', 'pipe'],
         detached: process.platform !== 'win32',
       });
-      let output = '',
-        size = 0,
+      const output = [];
+      let size = 0,
         done = false,
         checking = false,
         terminated = false;
@@ -316,7 +334,7 @@ async function runAgent({ provider, binary, context, identity, workspace, isActi
           kill();
           return;
         }
-        output += chunk.toString('utf8');
+        output.push(chunk);
       });
       child.stderr.on('data', () => {});
       child.stdin.on('error', () => {});
@@ -324,7 +342,8 @@ async function runAgent({ provider, binary, context, identity, workspace, isActi
         if (terminated) return finish(new Error(String(msg('services.worker.turnInterrupted'))));
         if (code !== 0) return finish(new Error(String(msg('services.worker.cliFailed'))));
         try {
-          finish(null, parseResponse(provider, output, context.other_agents, { allowSilence }));
+          // O limite é em bytes. Só depois de juntar os blocos decodificamos o UTF-8.
+          finish(null, parseResponse(provider, Buffer.concat(output).toString('utf8'), context.other_agents, options));
         } catch (error) {
           finish(error);
         }

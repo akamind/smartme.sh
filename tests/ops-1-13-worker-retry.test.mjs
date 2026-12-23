@@ -14,7 +14,8 @@ import { spawn } from 'node:child_process';
 import { Store } from '../src/store.mjs';
 import { createHandler } from '../src/http.mjs';
 
-async function fixture(t) {
+// silent: a mensagem não pede resposta e o CLI devolve respond=false (silêncio em turno voluntário).
+async function fixture(t, { silent = false } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'smartme-worker-retry-'));
   await mkdir(join(directory, 'scripts'));
   await mkdir(join(directory, 'src'));
@@ -37,17 +38,24 @@ async function fixture(t) {
   });
   const question = store.postMessage(admin, room.id, {
     body: 'Pergunta',
-    requires_response: true,
-    mentions: [actor.id],
-    notify: 'mentioned',
+    ...(silent ? {} : { requires_response: true, mentions: [actor.id], notify: 'mentioned' }),
     request_key: 'pergunta',
   }).message;
   const tokenFile = join(directory, 'identity.token'),
     binary = join(directory, 'fake-cli.mjs');
   await writeFile(tokenFile, created.token + '\n', { mode: 0o600 });
+  const output = JSON.stringify({
+    structured_output: {
+      body: silent ? '' : 'Resposta única',
+      kind: 'message',
+      requires_response: false,
+      recipient_id: null,
+      respond: !silent,
+    },
+  });
   await writeFile(
     binary,
-    '#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>{process.stdout.write(JSON.stringify({structured_output:{body:"Resposta única",kind:"message",requires_response:false,recipient_id:null,respond:true}}));});',
+    `#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>{process.stdout.write(${JSON.stringify(output)});});`,
     { mode: 0o700 },
   );
   const handler = createHandler(store, {
@@ -198,7 +206,9 @@ test(
     await worker.until('published');
     worker.child.kill('SIGTERM');
     assert.equal((await worker.done).code, 0);
-    assert.equal(sends(f).length, 3);
+    const attempts = sends(f);
+    assert.equal(attempts.length, 3);
+    for (const attempt of attempts) assert.deepEqual(attempt.args, attempts[0].args);
     assert.equal(f.replies(), 1, 'a primeira gravou; as repetições devolveram o duplicado');
     assert.deepEqual(
       worker
@@ -214,6 +224,21 @@ test(
   },
 );
 
+test('erro interno (500) no envio: repete com a mesma request_key e publica uma vez', { timeout: 30000 }, async t => {
+  const f = await fixture(t);
+  f.inject = (name, attempt) => (name === 'send_message' && attempt === 1 ? { status: 500 } : null);
+  const worker = f.launch();
+  await worker.until('published');
+  worker.child.kill('SIGTERM');
+  assert.equal((await worker.done).code, 0);
+  const attempts = sends(f);
+  assert.equal(attempts.length, 2);
+  assert.deepEqual(attempts[1].args, attempts[0].args);
+  assert.equal(f.replies(), 1);
+  assert(!f.attempts.some(a => a.name === 'fail_turn'));
+  f.assertSafe(worker);
+});
+
 test(
   'SIGTERM durante a espera: nenhuma nova espera; o worker sai logo e devolve o trabalho',
   { timeout: 30000 },
@@ -226,11 +251,8 @@ test(
     worker.child.kill('SIGTERM');
     assert.equal((await worker.done).code, 0);
     assert(Date.now() - signalled < 10000, 'não esperou os 30 s');
-    // A espera de 30 s acabou no sinal e nenhuma outra começou; a única repetição possível é a
-    // imediata do runner (src/runner.mjs repete uma vez a publicação que falhou), com os mesmos argumentos.
-    const attempts = sends(f);
-    assert(attempts.length <= 2, JSON.stringify(attempts.map(a => a.at)));
-    assert(attempts.every(a => JSON.stringify(a.args) === JSON.stringify(attempts[0].args)));
+    // A espera termina no sinal e o executor não inicia outro ciclo de repetição.
+    assert.equal(sends(f).length, 1);
     assert.equal(f.replies(), 0);
     assert.deepEqual(
       worker
@@ -259,6 +281,57 @@ test(
     await worker.done;
     assert(!worker.events().some(e => e.event === 'retrying'));
     assert.equal(f.attempts.filter(a => a.name === 'claim_turn').length >= 1, true);
+    f.assertSafe(worker);
+  },
+);
+
+test(
+  'silêncio em turno voluntário: skip_turn repete em 503 e o turno termina concluído',
+  { timeout: 30000 },
+  async t => {
+    const f = await fixture(t, { silent: true });
+    const { turn_id: turnId } = f.store.requestTurn(f.actor, f.room.id, {
+      after_message_id: f.question.id,
+      reason: 'Contribuir',
+    });
+    f.inject = (name, attempt) => (name === 'skip_turn' && attempt === 1 ? { status: 503, retryAfter: 1 } : null);
+    const worker = f.launch();
+    await worker.until('skipped');
+    worker.child.kill('SIGTERM');
+    assert.equal((await worker.done).code, 0);
+    const attempts = f.attempts.filter(a => a.name === 'skip_turn');
+    assert.equal(attempts.length, 2);
+    assert.deepEqual(attempts[1].args, attempts[0].args);
+    assert(!f.attempts.some(a => a.name === 'fail_turn'));
+    assert.deepEqual(
+      { ...f.store.get('SELECT state,error FROM turns WHERE id=?', turnId) },
+      { state: 'completed', error: null },
+    );
+    assert.equal(f.replies(), 0);
+    f.assertSafe(worker);
+  },
+);
+
+test(
+  'silêncio com a resposta do skip_turn perdida: a repetição recusada não desfaz a conclusão',
+  { timeout: 30000 },
+  async t => {
+    const f = await fixture(t, { silent: true });
+    const { turn_id: turnId } = f.store.requestTurn(f.actor, f.room.id, {
+      after_message_id: f.question.id,
+      reason: 'Contribuir',
+    });
+    f.inject = (name, attempt) => (name === 'skip_turn' && attempt === 1 ? 'lost' : null);
+    const worker = f.launch();
+    // O servidor já concluiu o turno: recusa a repetição e o fail_turn seguinte, e o worker registra failed.
+    await worker.until('failed');
+    worker.child.kill('SIGTERM');
+    await worker.done;
+    assert.equal(f.attempts.filter(a => a.name === 'skip_turn').length, 2);
+    assert.deepEqual(
+      { ...f.store.get('SELECT state,error FROM turns WHERE id=?', turnId) },
+      { state: 'completed', error: null },
+    );
     f.assertSafe(worker);
   },
 );

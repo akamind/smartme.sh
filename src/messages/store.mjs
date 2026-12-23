@@ -294,6 +294,10 @@ export default {
     en: 'accepted_ids: give up to 50 delivery UUIDs.',
     'pt-BR': 'accepted_ids: informe até 50 UUIDs de entrega.',
   },
+  'store.deliveryConsumers.notSentIds': {
+    en: 'not_sent_ids: give up to 50 delivery UUIDs, only with outcome uncertain.',
+    'pt-BR': 'not_sent_ids: informe até 50 UUIDs de entrega, só com outcome uncertain.',
+  },
   'store.deliveryConsumers.evidenceRequired': {
     en: 'Give the evidence of the acceptance.',
     'pt-BR': 'Informe a evidência do aceite.',
@@ -330,6 +334,10 @@ export default {
   'store.deliveryReports.acceptedOutside': {
     en: 'accepted_ids includes a delivery outside this attempt.',
     'pt-BR': 'accepted_ids inclui entrega fora desta tentativa.',
+  },
+  'store.deliveryReports.notSentOutside': {
+    en: 'not_sent_ids includes a delivery that was accepted or is outside this attempt.',
+    'pt-BR': 'not_sent_ids inclui entrega aceita ou fora desta tentativa.',
   },
   'store.deliveryReports.alreadyReported': {
     en: 'This attempt was already reported with another result.',

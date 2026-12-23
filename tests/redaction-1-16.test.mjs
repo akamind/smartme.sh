@@ -435,3 +435,58 @@ test('remoção que faria a mensagem passar do limite é recusada; a mensagem in
   assert.equal(f.row(message.id).redacted_at, null);
   assert.equal(f.store.redactMessage(f.admin, f.room.id, message.id, { reason }).message.body, messageMark);
 });
+
+test('o resumo é a cópia da conclusão que o originou: a remoção em outra mensagem não o desliga dela', async t => {
+  const f = await fixture(t),
+    summary = () => f.store.get('SELECT summary FROM rooms WHERE id=?', f.room.id).summary;
+  const conclusion = f.post('Rascunho provisório - Material Alfa', f.admin, { kind: 'conclusion' }),
+    other = f.post('Rascunho provisório - Material Beta');
+  f.store.redactMessage(f.admin, f.room.id, other.id, { reason, excerpt: 'Rascunho provisório' });
+  assert.equal(summary(), conclusion.body, 'a conclusão ainda mostra o trecho');
+  // Remover a conclusão inteira tira o texto do resumo e do contexto de uma execução nova.
+  f.store.redactMessage(f.admin, f.room.id, conclusion.id, { reason });
+  assert.equal(summary(), messageMark);
+  f.post('Próximo passo?', f.admin, { requires_response: true, mentions: [f.a.id] });
+  assert.equal(JSON.stringify(f.store.claimTurn(f.a, f.room.id)).includes('Material Alfa'), false);
+  // Uma conclusão nova toma o resumo; remover a antiga de novo não o altera.
+  const next = f.post('Conclusão revisada', f.admin, { kind: 'conclusion' });
+  f.store.redactMessage(f.admin, f.room.id, other.id, { reason });
+  assert.equal(summary(), next.body);
+});
+
+test('mensagens de texto idêntico: o resumo continua igual a uma conclusão visível, em qualquer ordem', async t => {
+  const f = await fixture(t),
+    summary = () => f.store.get('SELECT summary FROM rooms WHERE id=?', f.room.id).summary,
+    remove = (message, excerpt) => f.store.redactMessage(f.admin, f.room.id, message.id, { reason, excerpt }),
+    text = 'Rascunho provisório - Material Alfa';
+  // Uma mensagem comum igual à conclusão não é a origem do resumo.
+  const conclusion = f.post(text, f.admin, { kind: 'conclusion' }),
+    twin = f.post(text);
+  remove(twin, 'Rascunho provisório');
+  assert.equal(summary(), text);
+  remove(conclusion);
+  assert.equal(summary(), messageMark);
+  // Duas conclusões iguais: o texto só fica no resumo enquanto uma delas ainda o mostra.
+  const first = f.post(text, f.admin, { kind: 'conclusion' }),
+    second = f.post(text, f.admin, { kind: 'conclusion' });
+  remove(first, 'Rascunho provisório');
+  remove(second);
+  assert.equal(summary(), f.row(first.id).body);
+  remove(first);
+  assert.equal(summary(), messageMark);
+});
+
+test('resumo de versão anterior que já não corresponde a nenhuma conclusão sai da sala ao abrir a base', async t => {
+  const f = await fixture(t, { file: true });
+  const conclusion = f.post('Rascunho provisório - Material Alfa', f.admin, { kind: 'conclusion' });
+  f.store.postMessage(f.admin, f.other.id, { body: 'Tudo certo', kind: 'conclusion', request_key: randomUUID() });
+  f.store.redactMessage(f.admin, f.room.id, conclusion.id, { reason });
+  // Estado que a troca de trechos entre mensagens deixava: o resumo guarda texto já removido.
+  f.store.run('UPDATE rooms SET summary=? WHERE id=?', `${excerptMark} - Material Alfa`, f.room.id);
+  f.store.close();
+  const reopened = new Store(f.path, { clock: f.now, log: null });
+  t.after(() => reopened.close());
+  const summary = id => reopened.get('SELECT summary FROM rooms WHERE id=?', id).summary;
+  assert.equal(summary(f.room.id), '');
+  assert.equal(summary(f.other.id), 'Tudo certo', 'o resumo que confere com a conclusão fica');
+});

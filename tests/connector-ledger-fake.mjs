@@ -146,6 +146,8 @@ function ledgerTools(smartme) {
         refuse('attempt_already_reported');
       }
       if ((args.outcome === 'accepted' || args.accepted_ids) && !args.evidence) refuse('invalid_evidence');
+      if (args.not_sent_ids && !smartme.notSentIds)
+        refuse('invalid_arguments', { field: 'arguments', expected_type: 'object' });
       attempt.state = 'reported';
       attempt.signature = signature;
       attempt.report = args;
@@ -153,6 +155,7 @@ function ledgerTools(smartme) {
       for (const id of attempt.items) {
         const delivery = smartme.deliveries.find(item => item.delivery_id === id);
         if (accepted.includes(id)) Object.assign(delivery, { state: 'accepted', evidence: args.evidence });
+        else if (args.not_sent_ids?.includes(id)) delivery.state = 'queued';
         else if (args.outcome === 'uncertain') delivery.state = 'uncertain';
         else if (args.error_code === 'delivery_deferred') delivery.state = 'queued';
         else if (args.error_code === 'inapplicable') delivery.state = 'cancelled';
@@ -189,11 +192,13 @@ function ledgerTools(smartme) {
   };
 }
 
-// identity: o whoami; ledger: o manifesto anuncia o diário (true), não anuncia (false) ou falha (null).
-export function fakeLedgerSmartme({ identity, ledger = true, tools = {}, p2 } = {}) {
+// identity: o whoami; ledger: o manifesto anuncia o diário (true), não anuncia (false) ou falha (null);
+// notSentIds: o relato aceita not_sent_ids (1.40).
+export function fakeLedgerSmartme({ identity, ledger = true, notSentIds = true, tools = {}, p2 } = {}) {
   const smartme = {
     identity,
     ledger,
+    notSentIds,
     draining: false,
     retryDue: false,
     calls: [],
@@ -222,8 +227,7 @@ export function fakeLedgerSmartme({ identity, ledger = true, tools = {}, p2 } = 
     push(event, data) {
       for (const stream of smartme.streams) stream.push(frame(event, data));
     },
-    ready() {
-      const consumerId = [...smartme.consumers.keys()][0];
+    ready(consumerId = [...smartme.consumers.keys()][0]) {
       smartme.push('delivery_ready', { queued: smartme.backlog(consumerId).queued, retry_due: 0 });
     },
     // Consumidor criado direto no servidor simulado (como uma execução anterior), e uma tentativa aberta.
@@ -265,6 +269,7 @@ export function fakeLedgerSmartme({ identity, ledger = true, tools = {}, p2 } = 
           protocol_versions: smartme.ledger ? [1, 2, 3] : [1, 2],
           delivery_ledger_implemented: smartme.ledger,
         },
+        delivery: { report_not_sent_ids: smartme.notSentIds },
       };
     }
     assert.equal(path, '/mcp');

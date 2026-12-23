@@ -293,4 +293,5 @@ test('contrato publicado: descrição de claim_turn, campo license e manifesto',
     renews_lease: false,
   });
   assert.equal(license.workers, 'credential');
+  assert.equal(license.expected_dispatch_seq, true);
 });

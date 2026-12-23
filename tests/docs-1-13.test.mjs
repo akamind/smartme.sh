@@ -454,10 +454,16 @@ test('ARQUITETURA §6: dispensa pelo destinatário e pelo sistema como o Store a
   assert.match(lifecycle, /na dispensa pelo sistema, o mesmo texto do sistema/);
 });
 
-test('CHANGELOG: dispatch_seq entra na chave do diário, e as do protocolo 2 ficam como estavam', () => {
-  const inbox = read('src/store/inbox.mjs');
-  assert(inbox.includes("key: 'turn:' + t.id + ':' + r.turn_count"));
-  assert(inbox.includes("key: 'response:' + request.id"));
+test('CHANGELOG: dispatch_seq entra na chave do diário, e as do protocolo 2 ficam como estavam', t => {
+  const f = ledgerSetup(t),
+    request = f.ask(f.helper, f.free, f.agent),
+    legacy = f.room('Legada', [f.agent.id], { limit_policy: 'bounded' });
+  f.post(f.admin, legacy, { requires_response: true, recipient_id: f.agent.id });
+  const notices = f.store.inbox(f.agent).notifications,
+    turn = notices.find(n => n.event === 'turn'),
+    reply = notices.find(n => n.event === 'response_requested');
+  assert.equal(turn.key, 'turn:' + turn.turn_id + ':0');
+  assert.equal(reply.key, 'response:' + request.id);
   assert.equal(deliveryContract.keyFormats.turn, 'turn:<turn_id>:<dispatch_seq>');
   const section = between(read('CHANGELOG.md'), '## 1.13.0', '\n## 1.12.0');
   const bullet = section.split('\n').find(line => line.startsWith('- `dispatch_seq` identifica'));

@@ -33,15 +33,19 @@ const workspace = join(root, 'worker-state', provider);
 let rpcId = 0,
   stopping = false;
 // Repetição limitada (1.13, B17) das chamadas que podem repetir sem efeito duplo: turn_status (leitura),
-// send_message (mesma request_key = turn.id: o servidor devolve o duplicado), dismiss_response_request
-// e fail_turn. Repetem em HTTP 429, 502 e 503 (inclusive o 503 draining do reinício), em falha de
-// conexão (socket ausente durante o reinício) e na recusa MCP rate_limited/draining, esperando
-// Retry-After ou retry_after_ms (1 a 30 s) ou 1, 2, 4 e 8 s. Nunca em 401/403 (recusa permanente),
-// nunca em whoami nem em claim_turn, e nenhuma nova tentativa depois do SIGTERM. claim_turn não precisa:
-// na licença por credencial o claim é idempotente, e o próximo laço (2 s depois) recebe o mesmo trabalho.
-const retriable = new Set(['turn_status', 'send_message', 'dismiss_response_request', 'fail_turn']);
+// send_message (mesma request_key = turn.id: o servidor devolve o duplicado), dismiss_response_request,
+// skip_turn (concluído o turno, a repetição é recusada sem desfazer a conclusão) e fail_turn. Repetem
+// em HTTP 429, 502 e 503 (inclusive o 503 draining do reinício), em falha de conexão (socket ausente
+// durante o reinício) e na recusa MCP rate_limited/draining, esperando Retry-After ou retry_after_ms
+// (1 a 30 s) ou 1, 2, 4 e 8 s. Nunca em 401/403 (recusa permanente), nunca em whoami nem em claim_turn,
+// e nenhuma nova tentativa depois do SIGTERM. claim_turn não precisa: na licença por credencial o claim
+// é idempotente, e o próximo laço (2 s depois) recebe o mesmo trabalho. send_message repete também no
+// erro interno (HTTP 500), para não perder a resposta já gerada: a request_key impede a duplicata.
+const retriable = new Set(['turn_status', 'send_message', 'dismiss_response_request', 'skip_turn', 'fail_turn']);
 const transientStatus = new Set([429, 502, 503]);
 const maxAttempts = 5;
+const canRetry = (name, error) =>
+  retriable.has(name) && (error.transient || (name === 'send_message' && error.status === 500));
 const wakeups = new Set();
 function retryDelay(error, attempt) {
   const hinted = error.retryAfterMs;
@@ -63,7 +67,7 @@ async function call(name, args = {}) {
     try {
       return await callOnce(name, args);
     } catch (error) {
-      if (!retriable.has(name) || !error.transient || attempt >= maxAttempts || stopping) throw error;
+      if (!canRetry(name, error) || attempt >= maxAttempts || stopping) throw error;
       const delayMs = retryDelay(error, attempt);
       // Só operação, status e espera: nunca argumentos, corpo remoto ou credencial.
       console.log(
@@ -139,19 +143,20 @@ async function rpcOnce(method, params) {
         res.destroy();
         return;
       }
-      let data = '',
-        size = 0;
+      const chunks = [];
+      let size = 0;
       res.on('data', b => {
         size += b.length;
         if (size > 1000000) {
           req.destroy();
           return;
         }
-        data += b;
+        chunks.push(b);
       });
       res.on('end', () => {
         try {
-          const out = JSON.parse(data);
+          // Um caractere UTF-8 pode vir em dois blocos do socket.
+          const out = JSON.parse(Buffer.concat(chunks).toString('utf8'));
           if (out.error) throw new Error();
           resolve(out.result);
         } catch {
@@ -176,7 +181,12 @@ try {
     // Licença por credencial quando o schema de claim_turn oferece o campo license (1.13.1), como a ponte
     // do conector: nenhum token, e a repetição do claim devolve o trabalho já assumido. Sem o campo
     // (servidor anterior à 1.13), token. Falha aqui encerra como a do whoami (saída 1).
-    const license = claimLicense((await rpcOnce('tools/list', {}))?.tools);
+    const tools = (await rpcOnce('tools/list', {}))?.tools;
+    const license = claimLicense(tools);
+    const dispatchGuard =
+      Array.isArray(tools) &&
+      tools.find(tool => tool?.name === 'send_message')?.inputSchema?.properties?.expected_dispatch_seq?.type ===
+        'integer';
     console.log(`${identity.name}: worker pronto.`);
     console.log(JSON.stringify({ component: 'smartme-worker', event: 'license', provider, mode: license }));
     // O sinal também acorda uma espera de repetição: nenhuma nova tentativa depois dele.
@@ -187,17 +197,20 @@ try {
     process.on('SIGTERM', stop);
     process.on('SIGINT', stop);
     while (!stopping) {
-      await runWorkerStep({
+      const result = await runWorkerStep({
         call,
         provider,
         binary,
         identity,
         workspace,
         license,
+        dispatchGuard,
         isStopping: () => stopping,
         log: line => console.log(line),
       });
-      if (!stopping) await new Promise(resolve => setTimeout(resolve, 2000));
+      // Sem fila ou após falha, espere antes de consultar de novo. Depois de um
+      // sucesso, o próximo pedido pode estar esperando e não paga a pausa de 2 s.
+      if (!stopping && (!result.worked || result.failed)) await sleep(2000);
     }
   }
 } catch (error) {

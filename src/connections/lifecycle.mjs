@@ -5,7 +5,7 @@ const LISTEN_TTL = 300000;
 // Credencial de escuta, encerramento e revogação.
 export function createConnectionLifecycle(
   { store, ensure, str, digest, secret, connection, audit },
-  { authorize, view },
+  { authorize, view, releaseReplies },
 ) {
   function end(actor, id, state) {
     const c = connection(id);
@@ -46,6 +46,7 @@ export function createConnectionLifecycle(
         });
       // Diário de entregas da conexão (1.13): fila cancelada, consumidores parados. Só a F0 mexe aqui.
       store.onConnectionEnded(id, state);
+      releaseReplies(id, current.principal_id);
       audit(actor.id, id, state);
       store.event(null, 'participants');
       for (const r of store.all('SELECT room_id FROM connection_rooms WHERE connection_id=?', id))

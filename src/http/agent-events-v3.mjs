@@ -24,6 +24,7 @@ export function createLedgerEvents(deps, openAgentStream) {
     const opening = store.deliveryStreamState(p, consumerId);
     ensure(!opening.stopped, 409, msg('http.events.consumerStopped'), 'consumer_stopped');
     store.recordConnection(p, io.clientIp(req));
+    let unsubscribe = null;
     const life = openAgentStream(deps, {
       req,
       res,
@@ -31,12 +32,16 @@ export function createLedgerEvents(deps, openAgentStream) {
       token,
       p,
       closedFrames: true,
-      onCleanup: () => store.trackDeliveryStream(opening.consumer_id, -1),
+      onCleanup: () => {
+        if (!unsubscribe) return;
+        unsubscribe();
+        store.trackDeliveryStream(opening.consumer_id, -1);
+      },
     });
-    // Registrado depois de o fluxo abrir (o fechamento é assíncrono e desconta uma vez só).
-    store.trackDeliveryStream(opening.consumer_id, 1);
+    if (life.isEnded()) return;
     const { send } = life;
     let ticking = false,
+      dirty = false,
       materializedAt = opening.server_time,
       lastReady = null,
       fullSent = false,
@@ -58,15 +63,21 @@ export function createLedgerEvents(deps, openAgentStream) {
           oldest_queued_at: state.ready.oldest_queued_at,
           next_retry_at: state.ready.next_retry_at,
         },
-        signature = JSON.stringify(ready);
+        // O claim e a próxima chegada podem ocorrer entre dois ticks mantendo as mesmas
+        // contagens. A chave mais recente da fila distingue os lotes e nunca sai no quadro.
+        signature = JSON.stringify([ready, state.queued_key]);
       // Sem nada na abertura, o primeiro quadro só sai quando houver o que assumir ou esperar.
       const idle = !ready.queued && !ready.retry_due && ready.next_retry_at === null;
       if (signature !== lastReady && (lastReady !== null || !idle)) out.push(sseFrame('delivery_ready', ready));
       lastReady = signature;
       return out;
     };
-    const tick = async (first = false) => {
-      if (life.isEnded() || ticking) return;
+    const tick = async (first = false, wake = false) => {
+      if (life.isEnded()) return;
+      if (ticking) {
+        if (wake) dirty = true;
+        return;
+      }
       ticking = true;
       try {
         if (first && !(await send('retry: 3000\n\n'))) return;
@@ -88,6 +99,7 @@ export function createLedgerEvents(deps, openAgentStream) {
           if (!(await send(sseFrame('consumer', consumer)))) return;
         }
         for (const frame of frames(state)) if (!(await send(frame))) return;
+        if (wake) return;
         if (!(await send(': heartbeat\n\n'))) return;
         store.observeConnectionTransport(current, 'signal');
         agentStreams.markSignal(p.id);
@@ -95,8 +107,14 @@ export function createLedgerEvents(deps, openAgentStream) {
         life.tickFailed(error);
       } finally {
         ticking = false;
+        if (dirty) {
+          dirty = false;
+          void tick(false, true);
+        }
       }
     };
+    store.trackDeliveryStream(opening.consumer_id, 1);
+    unsubscribe = store.deliverySignals.subscribe(p.id, () => tick(false, true));
     life.start(tick, agentEventsTickMs);
     await tick(true);
   };

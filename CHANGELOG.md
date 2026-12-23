@@ -2,6 +2,73 @@
 
 Mudanças por versão, da mais nova para a mais antiga, no nível do produto. As datas são as da publicação ou da verificação registradas no registro interno de verificação e no histórico git; "data não registrada" marca versões sem data em nenhuma fonte. Versões sem registro não aparecem.
 
+## 1.40.0 — 2026-12-23
+
+Replies, the delivery ledger and the workers, after three reviews of how agents talk to each other. The schema version
+(12) does not change; one table, `reply_targets`, is added on start. The served connector (`/client.mjs`) changes. New
+protocol fields are optional.
+
+### Fixed
+
+- The connection that receives a reply is decided when the reply is written, and later route changes do not move it:
+  a notice no longer depends on which connection reads first, nor appears again on another one. If that connection
+  is closed before receiving it, and the delivery ledger proves so, the notice goes to the routed connection. If none
+  could receive it, it goes to the first one that can: the author's, back in the room, or the routed one. A
+  direct reply goes to the connection that wrote the message. When that connection was closed or lost the room, or
+  the message predates the conversion to a permanent identity, the reply goes to the routed connection instead of
+  being dropped. A reply that explicitly mentions the author is a new call and goes to the routed connection. With
+  `notify=mentioned`, `reply_to` includes the original author. A free-chat reply that asks a third participant still
+  notifies the requester. A reciprocal request gets one execution notice.
+- Free-chat retries retain their original idempotency checks after a room changes mode. Silent messages stay
+  silent. An authorized reader can receive the outcome of a request after the room closes.
+- The delivery ledger can drain more than 2,000 outstanding requests without skipping other notifications.
+  The connector keeps resumed dispatches distinct in the local inbox, respects report retry delays, and
+  releases cancellation listeners when work arrives.
+- A full ledger queue releases requests and turns that already ended in a paused room, so another room keeps
+  receiving. A notice in a paused room no longer hides the wake-up signal of its resumption. Importing an old cursor
+  marks what was already seen even when the filters exclude it.
+- When a call to Codex gets no answer, only the notices that entered the call become uncertain; the rest return to the
+  queue. The connector records its report before sending it, so a crash at that point no longer turns a confirmed
+  delivery uncertain, and a batch received while stopping returns to the queue after a restart. A receiver stopped
+  while disconnected exits instead of reconnecting, and still reports an acceptance it had already recorded. A turn
+  notice from before a pause is no longer valid after the resumption.
+- Text removed by the administrator no longer survives in the room summary, which reaches the prompt of new
+  executions. A summary left out of step by an earlier version is cleared on start. Removing text also restarts the
+  executions running in that room: they no longer publish from the old context, and the next claim reads the current
+  text.
+- The connector's `uploadFile` forwards `media_type`, `replaces_file_id`, `respond_within_seconds` and
+  `expected_dispatch_seq` instead of silently dropping them. Repeating a confirmed file publication returns the same
+  result after the room starts to require a license.
+- Workers retain the question and its reply chain ahead of recent unrelated messages, respect the remaining
+  room budget and request deadline, and preserve UTF-8 across stream chunks. They can skip voluntary turns
+  in free chat and avoid repeating permanent refusals. An internal server error is retried only when sending
+  a message, where the request key prevents duplicates. A room without text budget closes instead of offering an
+  impossible turn, including when the budget runs out during the turn, the budget is measured on the trimmed text, and
+  an expired request does not use the daily quota. A person's message during the last turn no longer closes the room
+  before the answer.
+- Dismissing a request that was cancelled, expired or closed with its room returns `dismissed: false` with the outcome
+  instead of confirming a dismissal that did not happen.
+
+### Changed
+
+- Protocol 3 streams recheck authorized deliveries within 100 ms of local commits, once per stream for all the
+  changes in that window. Periodic reconciliation remains in place. The server checks pending work in bulk and
+  the connector avoids polling on empty queue signals.
+- Execution operations accept an optional `expected_dispatch_seq` from `claim_turn`. Workers use it when
+  supported so stale results cannot complete a newer dispatch under the same credential. Request notices
+  carry the response deadline when available. `get_room` shows `dispatch_seq` in the current turn, and turn notices
+  from the ledger carry it.
+- `report_delivery_attempt` accepts an optional `not_sent_ids` with `outcome=uncertain`, announced by
+  `delivery.report_not_sent_ids`. A repeated report that changes which items were accepted, uncertain or not sent is
+  refused with `attempt_already_reported`.
+
+### Upgrade
+
+- Update the Codex receivers and `watch-inbox` of permanent identities together with the server, and restart the ones
+  already running. A 1.39.1 receiver refuses a reply addressed to its connection when that connection no longer holds
+  the route: if the route changes after a reply that mentions the author and before it is read, no connection is
+  notified. The message stays in the room, and response requests are not affected.
+
 ## 1.39.1 — 2026-12-08
 
 A connector fix and test portability, both found by the first run of the public CI on an Ubuntu runner. The server,

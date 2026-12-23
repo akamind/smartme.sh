@@ -10,14 +10,17 @@ import { deliveryById, requeueCount } from './delivery-views.mjs';
 
 const limits = contract.limits;
 
-// Relato normalizado: accepted (ids aceitos), rest (o que vale para os demais itens) e o resultado
-// da tentativa (accepted, partial, not_sent ou uncertain).
+// Relato normalizado: accepted (ids aceitos), notSent (num envio incerto, os que não saíram), rest (o
+// que vale para os demais itens) e o resultado da tentativa (accepted, partial, not_sent ou uncertain).
 function normalizeReport(items, input) {
   const ids = new Set(items.map(d => d.id));
   for (const id of input.accepted_ids ?? []) ensure(ids.has(id), 400, msg('store.deliveryReports.acceptedOutside'));
-  const accepted = new Set(input.outcome === 'accepted' ? ids : (input.accepted_ids ?? []));
+  const accepted = new Set(input.outcome === 'accepted' ? ids : (input.accepted_ids ?? [])),
+    notSent = new Set(input.not_sent_ids ?? []);
+  for (const id of notSent) ensure(ids.has(id) && !accepted.has(id), 400, msg('store.deliveryReports.notSentOutside'));
   return {
     accepted,
+    notSent,
     rest: input.outcome,
     outcome: accepted.size === ids.size ? 'accepted' : accepted.size ? 'partial' : input.outcome,
     evidence: input.evidence ?? null,
@@ -79,6 +82,7 @@ function applyInTime(store, consumer, attempt, items, report, now, refused) {
     if (refused.has(d.id)) move(store, d, 'uncertain', { ...base, reason: 'job_superseded' });
     else if (report.accepted.has(d.id) || report.rest === 'accepted')
       move(store, d, 'accepted', { ...base, evidence: report.evidence, receipt: report.receipt });
+    else if (report.notSent.has(d.id)) notSent(store, consumer, d, 'delivery_deferred', base);
     else if (report.rest === 'uncertain') move(store, d, 'uncertain', { ...base, reason: report.errorCode });
     else notSent(store, consumer, d, report.errorCode, base);
   }
@@ -96,8 +100,7 @@ function recordReport(store, attempt, report, now, late) {
     attempt.id,
   );
 }
-// O mesmo relato de novo: campos gravados iguais e, no relato dentro do prazo, cada item movido por
-// ele com o mesmo destino (aceito ou não; incerto ou não).
+// O mesmo relato de novo: campos gravados iguais e, no relato dentro do prazo, a mesma divisão.
 function sameReport(store, attempt, report) {
   if (attempt.state !== 'reported') return false;
   if (
@@ -107,7 +110,10 @@ function sameReport(store, attempt, report) {
     attempt.error_code !== report.errorCode
   )
     return false;
-  if (attempt.late_report_at !== null) return true;
+  return attempt.late_report_at !== null || sameDivision(store, attempt, report);
+}
+// Cada item movido pelo relato dentro do prazo tem o mesmo destino neste (aceito ou não; incerto ou não).
+function sameDivision(store, attempt, report) {
   return store
     .all(
       "SELECT delivery_id,to_state FROM delivery_transitions WHERE attempt_id=? AND from_state='dispatching'",
@@ -116,7 +122,7 @@ function sameReport(store, attempt, report) {
     .every(
       ({ delivery_id: id, to_state: to }) =>
         (to === 'accepted') === report.accepted.has(id) &&
-        (to === 'accepted' || (to === 'uncertain') === (report.rest === 'uncertain')),
+        (to === 'accepted' || (to === 'uncertain') === (report.rest === 'uncertain' && !report.notSent.has(id))),
     );
 }
 
@@ -156,8 +162,11 @@ export function reportAttempt(store, p, consumer, attempt, input, now) {
       store.run('UPDATE delivery_attempts SET late_report_at=? WHERE id=?', now, attempt.id);
     else if (sameReport(store, attempt, report)) duplicate = true;
     else {
+      // Os mesmos aceites, com outro código de erro ou recibo. Só depois de um relato tardio, que não guarda a
+      // divisão dos demais itens, ela deixa de ser conferida.
       const repeated =
         report.accepted.size > 0 &&
+        (attempt.late_report_at !== null || sameDivision(store, attempt, report)) &&
         items.every(d => !report.accepted.has(d.id) || (d.state === 'accepted' && d.evidence === report.evidence));
       ensure(repeated, 409, msg('store.deliveryReports.alreadyReported'), 'attempt_already_reported');
       duplicate = true;

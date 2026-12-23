@@ -158,29 +158,44 @@ function outcomeRows(store, p, after) {
     full: rows.length === pageSize,
   };
 }
-// Uma página de cada trilha a partir dos cursores do consumidor: as linhas novas (filtradas e ainda
-// fora do diário) e os cursores seguintes. Só lê.
+// Pendências por execução não têm cursor. As chaves já gravadas são excluídas no SQL antes do
+// limite, inclusive para turnos e pedidos de uma sequência nova. A página das trilhas com cursor
+// só entra inteira: se não couber, as pendências ainda aproveitam as vagas sem pular a página.
 function plan(store, p, consumer) {
-  const room = store.ledgerRoomPage(p, consumer.room_after_id),
+  const slots = Math.max(0, limits.backlogLimit - openCount(store, consumer.id)),
+    filters = parseFilters(consumer.filters),
+    room = store.ledgerRoomPage(p, consumer.room_after_id, { consumerId: consumer.id, filters, limit: slots + 1 }),
     priv = consumer.connection_id ? null : store.privateRows(p, consumer.private_after_id),
     outcomes = outcomeRows(store, p, consumer.outcome_after_id),
-    filters = parseFilters(consumer.filters);
-  const rows = [...room.entries.map(roomRow), ...(priv?.notifications ?? []).map(privateRow), ...outcomes.rows].filter(
-    row => passes(filters, row),
+    jobs = room.entries.filter(entry => entry.seq !== undefined).map(roomRow);
+  const rows = [
+    ...room.entries.filter(entry => entry.seq === undefined).map(roomRow),
+    ...(priv?.notifications ?? []).map(privateRow),
+    ...outcomes.rows,
+  ].filter(row => passes(filters, row));
+  const seen = new Set(
+    rows.length
+      ? store
+          .all(
+            'SELECT event_key FROM deliveries WHERE consumer_id=? AND event_key IN (SELECT value FROM json_each(?))',
+            consumer.id,
+            JSON.stringify(rows.map(row => row.event_key)),
+          )
+          .map(row => row.event_key)
+      : [],
   );
-  const fresh = rows.filter(
-    row => !store.get('SELECT 1 FROM deliveries WHERE consumer_id=? AND event_key=?', consumer.id, row.event_key),
-  );
+  const page = rows.filter(row => !seen.has(row.event_key)),
+    blocked = jobs.length + page.length > slots;
   const cursors = {
     room_after_id: room.after_id,
     private_after_id: priv?.after_id ?? consumer.private_after_id,
     outcome_after_id: outcomes.after_id,
   };
   return {
-    rows,
-    fresh,
+    fresh: blocked ? jobs.slice(0, slots) : [...jobs, ...page],
+    blocked,
     cursors,
-    moved: Object.entries(cursors).some(([key, value]) => value !== consumer[key]),
+    moved: !blocked && Object.entries(cursors).some(([key, value]) => value !== consumer[key]),
     full: room.full || !!priv?.full || outcomes.full,
   };
 }
@@ -210,27 +225,67 @@ function insertDelivery(store, consumerId, row, now, { state = 'queued', stateRe
   return id;
 }
 
-// Leitura barata, fora da transação: quantas linhas novas a próxima página traria e se algum
-// cursor avançaria (o tick do protocolo 3 só pede o bloqueio de escrita quando há o que gravar).
+// Entregas na fila que não saem mais: o turno ou pedido terminou ou mudou de despacho, ou o participante
+// deixou a sala. Numa sala pausada, o claim nem as lê, e elas ocupariam o teto até a retomada. O motivo
+// é o da revalidação; o que ainda pode voltar (pausa, escopo) fica.
+const ended = `SELECT d.* FROM deliveries d LEFT JOIN response_requests q ON q.id=d.response_request_id
+  LEFT JOIN turns t ON t.id=d.turn_id LEFT JOIN members m ON m.room_id=d.room_id AND m.principal_id=?
+  WHERE d.consumer_id=? AND d.state IN ('queued','retry_wait') AND d.private_event_id IS NULL AND (m.principal_id IS NULL
+    OR (d.event='response_requested' AND (q.state<>'pending' OR q.dispatch_seq<>d.dispatch_seq))
+    OR (d.event='turn' AND (t.state='completed' OR t.dispatch_seq<>d.dispatch_seq)))
+  ORDER BY d.queued_at,d.rowid LIMIT ?`,
+  endedPerRun = 500;
+function settleEnded(store, p, consumer, now) {
+  let settled = 0;
+  for (const d of store.all(ended, p.id, consumer.id, endedPerRun)) {
+    const verdict = revalidate(store, p, d);
+    if (verdict.cancel) move(store, d, 'cancelled', { now, stateReason: verdict.cancel });
+    else if (verdict.fail) move(store, d, 'failed', { now, stateReason: verdict.fail });
+    else continue;
+    settled++;
+  }
+  return settled;
+}
+// Leitura barata, fora da transação: quantas linhas novas a próxima página traria (e quantas delas
+// poderiam ser assumidas agora, fora de sala pausada, como em readiness), se algum cursor avançaria e se
+// a fila cheia tem o que liberar (o tick do protocolo 3 só pede o bloqueio de escrita quando há o que gravar).
 export function materializationPending(store, p, consumer) {
-  const next = plan(store, p, consumer);
-  return { fresh: next.fresh.length, moved: next.moved };
+  const next = plan(store, p, consumer),
+    rooms = JSON.stringify([...new Set(next.fresh.map(row => row.room_id))]),
+    paused = new Set(
+      next.fresh.length
+        ? store
+            .all("SELECT id FROM rooms WHERE state='paused' AND id IN (SELECT value FROM json_each(?))", rooms)
+            .map(room => room.id)
+        : [],
+    ),
+    ready = next.fresh.filter(row => !paused.has(row.room_id));
+  return {
+    fresh: next.fresh.length,
+    ready: ready.length,
+    moved: next.moved,
+    blocked: next.blocked,
+    ended: next.blocked && !!store.get(ended, p.id, consumer.id, 1),
+    lastKey: ready.at(-1)?.event_key ?? null,
+  };
 }
 // Materializa até pagesPerRun páginas na transação de quem chama: as entregas novas entram queued
 // (UNIQUE(consumer_id,event_key) evita repetir) e os cursores do consumidor avançam junto, no mesmo
-// COMMIT. No teto de entregas não terminais, para antes da página que o ultrapassaria, sem gravar
-// nada dela nem avançar os cursores (blocked).
+// COMMIT. As pendências sem cursor cabem até o teto, mesmo quando a página seguinte fica bloqueada. No
+// teto, uma vez por passagem, sai antes o que já terminou (settleEnded).
 export function materializeConsumer(store, p, consumer, now) {
   let current = consumer,
     materialized = 0,
-    blocked = false;
+    blocked = false,
+    settled = false;
   for (let page = 0; page < pagesPerRun; page++) {
     const next = plan(store, p, current);
-    if (!next.fresh.length && !next.moved) break;
-    if (next.fresh.length && openCount(store, current.id) + next.fresh.length > limits.backlogLimit) {
-      blocked = true;
-      break;
+    blocked = next.blocked;
+    if (blocked && !settled) {
+      settled = true;
+      if (settleEnded(store, p, current, now)) continue;
     }
+    if (!next.fresh.length && !next.moved) break;
     for (const row of next.fresh) insertDelivery(store, current.id, row, now);
     if (next.moved)
       store.run(
@@ -242,6 +297,7 @@ export function materializeConsumer(store, p, consumer, now) {
         current.id,
       );
     materialized += next.fresh.length;
+    if (blocked) break;
     current = { ...current, ...next.cursors };
     if (!next.full) break;
   }
@@ -250,15 +306,16 @@ export function materializeConsumer(store, p, consumer, now) {
 // Importação de um cursor antigo (start=cursor): turnos e pedidos pendentes cuja mensagem o receptor
 // antigo já tinha passado (message_id ≤ seenAfterId, o after_id informado, mesmo abaixo do piso da
 // importação) entram cancelados (legacy_seen_unverified): o resultado é desconhecido, então nem
-// aceitos nem reenviados. Os demais seguem a materialização.
+// aceitos nem reenviados. Os filtros não contam aqui: podem mudar depois, e o que já foi visto não
+// volta. Os demais seguem a materialização.
 export function importLegacySeen(store, p, consumer, seenAfterId, now) {
-  const filters = parseFilters(consumer.filters);
   let imported = 0;
   for (const entry of store.ledgerRoomPage(p, consumer.room_after_id).entries) {
     if (entry.seq === undefined || entry.notice.message_id > seenAfterId) continue;
-    const row = roomRow(entry);
-    if (!passes(filters, row)) continue;
-    insertDelivery(store, consumer.id, row, now, { state: 'cancelled', stateReason: 'legacy_seen_unverified' });
+    insertDelivery(store, consumer.id, roomRow(entry), now, {
+      state: 'cancelled',
+      stateReason: 'legacy_seen_unverified',
+    });
     imported++;
   }
   return imported;

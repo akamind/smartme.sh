@@ -28,6 +28,86 @@ export function createConnectionTargets({ store, ensure }, { authorize, scope, r
         id,
       );
   }
+  // Resposta (reply_to) a uma mensagem de identidade permanente: grava o destino do aviso na mesma
+  // transação da publicação. Decidido a cada leitura, ele mudava com a rota, com o encerramento da
+  // conexão e com quem lesse primeiro, e o aviso se perdia ou saía de novo em outra conexão. Sem menção,
+  // vai à conexão autora e, se ela não pode mais receber, à rota; com menção (called), é nova chamada e
+  // vai à rota e, sem ela, à autora.
+  function bindReply({ id, roomId, authorId, replyTo }, called) {
+    const source =
+      replyTo !== null &&
+      store.get(
+        'SELECT author_id,author_connection_id,author_connection_generation FROM messages WHERE id=? AND room_id=?',
+        replyTo,
+        roomId,
+      );
+    if (!source || source.author_id === authorId) return;
+    if (store.principal(source.author_id)?.identity_mode !== 'durable') return;
+    const author = store.get(
+        `SELECT c.id AS connection_id,c.generation FROM principal_connections c
+        JOIN connection_rooms scope ON scope.connection_id=c.id AND scope.room_id=?
+        WHERE c.id=? AND c.state='active' AND c.generation=?`,
+        roomId,
+        source.author_connection_id,
+        source.author_connection_generation,
+      ),
+      selected = target(roomId, source.author_id),
+      to = called(source.author_id) ? (selected ?? author) : (author ?? selected);
+    store.run(
+      'INSERT INTO reply_targets(message_id,connection_id,connection_generation,to_author) VALUES(?,?,?,?)',
+      id,
+      to?.connection_id ?? null,
+      to?.generation ?? null,
+      +!!author,
+    );
+  }
+  // Respostas sem destino desta identidade na sala: a rota válida as assume, uma vez só.
+  function routeReplies(roomId, principalId) {
+    const t = target(roomId, principalId);
+    if (t)
+      store.run(
+        `UPDATE reply_targets SET connection_id=?,connection_generation=? WHERE connection_id IS NULL AND message_id IN (
+          SELECT m.id FROM messages m JOIN messages source ON source.id=m.reply_to WHERE m.room_id=? AND source.author_id=?)`,
+        t.connection_id,
+        t.generation,
+        roomId,
+        principalId,
+      );
+  }
+  // Conexão que volta a ter acesso à sala: fica com as respostas sem destino ao que ela escreveu e que não
+  // podia receber (to_author=0): sem rota válida, a autora é quem recebe, como em bindReply. As demais vão à
+  // rota, que pode ter voltado a valer.
+  function restoreReplies(roomId, c) {
+    store.run(
+      `UPDATE reply_targets SET connection_id=?,connection_generation=?,to_author=1 WHERE connection_id IS NULL AND to_author=0 AND message_id IN (
+        SELECT m.id FROM messages m JOIN messages source ON source.id=m.reply_to WHERE m.room_id=?
+          AND source.author_connection_id=? AND source.author_connection_generation=?)`,
+      c.id,
+      c.generation,
+      roomId,
+      c.id,
+      c.generation,
+    );
+    routeReplies(roomId, c.principal_id);
+  }
+  // Conexão encerrada (na mesma transação, depois de o diário cancelar a fila dela): o aviso de resposta
+  // que o diário prova não ter chegado a ela passa à rota. A prova é o consumidor que parou com a conexão
+  // não ter alcançado a mensagem ou ainda a ter na fila. Aceite, envio incerto ou conexão sem diário não
+  // provam nada: o aviso fica como está, para não se repetir em outra conexão.
+  function releaseReplies(connectionId, principalId) {
+    const released = store.all(
+      `UPDATE reply_targets SET connection_id=NULL,connection_generation=NULL WHERE connection_id=?
+        AND EXISTS(SELECT 1 FROM delivery_consumers c WHERE c.connection_id=? AND c.stop_reason IN ('connection_closed','connection_revoked'))
+        AND NOT EXISTS(SELECT 1 FROM delivery_consumers c WHERE c.connection_id=? AND c.room_after_id>=reply_targets.message_id
+          AND NOT EXISTS(SELECT 1 FROM deliveries d WHERE d.consumer_id=c.id AND d.message_id=reply_targets.message_id
+            AND d.state='cancelled' AND d.state_reason='connection_ended'))
+      RETURNING (SELECT room_id FROM messages WHERE id=message_id) AS room_id`,
+      connectionId,
+      connectionId,
+      connectionId,
+    );
+    for (const roomId of new Set(released.map(row => row.room_id))) routeReplies(roomId, principalId);
+  }
   function matches(p, job) {
     if (!job) return false;
     if (!p.connection_id) return !job.target_connection_id && store.principal(p.id)?.identity_mode !== 'durable';
@@ -56,6 +136,10 @@ export function createConnectionTargets({ store, ensure }, { authorize, scope, r
   return {
     target,
     bindCreated,
+    bindReply,
+    routeReplies,
+    restoreReplies,
+    releaseReplies,
     matches,
     assertJob,
     routeMatches(p, roomId) {
@@ -67,7 +151,7 @@ export function createConnectionTargets({ store, ensure }, { authorize, scope, r
 }
 
 // Comandos do administrador: rota por sala e atribuição de uma execução pendente.
-export function createConnectionRoutes({ store, ensure, plain, connection, audit }) {
+export function createConnectionRoutes({ store, ensure, plain, connection, audit }, { routeReplies }) {
   function route(actor, input) {
     store.admin(actor);
     plain(input, allowedKeys(inputs.setConnectionRoute));
@@ -124,6 +208,7 @@ export function createConnectionRoutes({ store, ensure, plain, connection, audit
         store.clock(),
         actor.id,
       );
+      routeReplies(roomId, principalId);
       audit(actor.id, c.id, 'route', roomId);
       store.event(roomId, 'connection_route');
       return {

@@ -90,14 +90,14 @@ export function readFilters(value) {
   }
   return out;
 }
-function readAcceptedIds(value) {
+function readDeliveryIds(value, message) {
   if (value === undefined) return undefined;
   ensure(
     Array.isArray(value) &&
       value.length <= limits.maxItems &&
       value.every(id => typeof id === 'string' && uuidPattern.test(id)),
     400,
-    msg('store.deliveryConsumers.acceptedIds'),
+    message,
   );
   return value;
 }
@@ -111,8 +111,15 @@ export function readReport(input) {
     evidence: input.evidence === undefined ? undefined : readInput(shapes.report.evidence, input.evidence),
     receipt: readReceipt(shapes.report.receipt, input.receipt),
     error_code: input.error_code === undefined ? undefined : readInput(shapes.report.error_code, input.error_code),
-    accepted_ids: readAcceptedIds(input.accepted_ids),
+    accepted_ids: readDeliveryIds(input.accepted_ids, msg('store.deliveryConsumers.acceptedIds')),
+    not_sent_ids: readDeliveryIds(input.not_sent_ids, msg('store.deliveryConsumers.notSentIds')),
   };
+  // Nos outros resultados, o resto do lote já tem um destino só.
+  ensure(
+    report.not_sent_ids === undefined || report.outcome === 'uncertain',
+    400,
+    msg('store.deliveryConsumers.notSentIds'),
+  );
   const accepting = report.outcome === 'accepted' || report.accepted_ids?.length > 0;
   ensure(!accepting || report.evidence !== undefined, 400, msg('store.deliveryConsumers.evidenceRequired'));
   ensure(accepting || report.evidence === undefined, 400, msg('store.deliveryConsumers.evidenceOnlyAccepted'));
@@ -358,7 +365,8 @@ export function claimInTransaction(store, p, { consumerId, instanceId, maxItems,
       materialized: 0,
       ...extra,
     };
-  let { materialized, blocked } = materializeConsumer(store, p, consumer, now);
+  const first = materializeConsumer(store, p, consumer, now);
+  let { materialized, blocked } = first;
   const open = store.get(
       "SELECT lease_expires_at FROM delivery_attempts WHERE consumer_id=? AND state='open'",
       consumer.id,
@@ -380,7 +388,7 @@ export function claimInTransaction(store, p, { consumerId, instanceId, maxItems,
   // 1.19.1: no teto, o claim pode ter cancelado inaplicáveis e aberto vaga; materializa de novo e tenta uma
   // vez mais, para a menção que não coube sair neste claim, e não num backlog_full com a fila vazia.
   if (!attempt && blocked) {
-    const again = materializeConsumer(store, p, consumer, now);
+    const again = materializeConsumer(store, p, first.consumer, now);
     materialized += again.materialized;
     blocked = again.blocked;
     if (again.materialized) attempt = claim();

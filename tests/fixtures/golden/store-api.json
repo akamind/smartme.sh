@@ -138,6 +138,7 @@
     "resolveInvitationInternal": 2,
     "respondInvitation": 2,
     "responseRequestViews": 2,
+    "restartRunningInternal": 1,
     "retention": 0,
     "retryStoragePurge": 0,
     "revokeConnection": 2,
@@ -163,6 +164,7 @@
     "stampConnectionSeenInternal": 3,
     "statement": 1,
     "stopDeliveryConsumer": 2,
+    "stopTurnInternal": 2,
     "streamClosure": 1,
     "sweep": 0,
     "touchActivity": 1,
@@ -176,7 +178,7 @@
     "whoami": 1,
     "withDeliveredTo": 3
   },
-  "store_prototype_count": 175,
+  "store_prototype_count": 177,
   "exports": {
     "src/store.mjs": {
       "AppError": {

@@ -412,17 +412,20 @@ finish({ whilePaused, starts: starts.length, deliveries: deliveries() });
 // tentativa na mesma chamada; o claim_deliveries separado só abre a fila. Sem o anúncio, nada muda.
 const claimNextScenario = `
 const controller = new AbortController(), calls = [], accepted = [];
-const tracked = (state, path, init) => {
+const tracked = async (state, path, init) => {
   const name = init?.data?.params?.name;
   if (path === '/mcp' && name) calls.push({ name, claimNext: !!init.data.params.arguments?.claim_next });
-  return request(state, path, init);
+  const reply = await request(state, path, init),
+    out = reply?.result?.structuredContent;
+  // Termina quando a fila responde vazia depois da quarta entrega, e não por tempo.
+  if (accepted.length === 4 && (name === 'claim_deliveries' ? out : out?.next)?.attempt === null) controller.abort();
+  return reply;
 };
 const running = client.watchDeliveries(stateOf('external'), {
   provider: 'external', signal: controller.signal, request: tracked, fetchFn, log: () => {},
   consumer: { name: 'real-next', kind: 'other' }, evidence: 'local_write', maxItems: 1,
   dispatch: async items => {
     accepted.push(...items.map(item => item.delivery_id));
-    if (accepted.length === 4) setTimeout(() => controller.abort(), 300);
     return { accepted: items.map(item => item.delivery_id) };
   },
 });

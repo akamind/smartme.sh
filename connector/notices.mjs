@@ -58,7 +58,9 @@ export function activityNotice(input) {
     meta.outcome_id = outcomeId;
     meta.outcome = input.outcome;
   }
-  for (const field of ['message_id', 'in_reply_to', ...(privateEvent ? ['event_id'] : [])])
+  const requestFields =
+    { response_requested: ['dispatch_seq', 'respond_by'], turn: ['dispatch_seq'] }[input.event] ?? [];
+  for (const field of ['message_id', 'in_reply_to', ...requestFields, ...(privateEvent ? ['event_id'] : [])])
     if (input[field] !== undefined && input[field] !== null) {
       const value = input[field],
         number =
@@ -96,8 +98,10 @@ const requestOutcomes = [
   'reopened',
 ];
 // Item do diário de entregas (claim_deliveries) como aviso no formato do protocolo 2: o pedido de
-// resposta volta à chave response:<id> (o dispatch_seq fica no diário), o destinatário do pedido é a
-// própria identidade e o evento privado leva o id da trilha. Só identificadores, nunca corpo.
+// resposta mantém a chave response:<id> e leva dispatch_seq à parte, o destinatário do pedido é a
+// própria identidade e o evento privado leva o id da trilha. A chave do turno no diário também termina no
+// despacho (turn:<id>:<dispatch_seq>); a do protocolo 2 termina na contagem de turnos e não passa por
+// aqui. Só identificadores, nunca corpo.
 export function ledgerNotice(item, identity) {
   const input = {
     key: item.event === 'response_requested' ? 'response:' + item.response_request_id : item.event_key,
@@ -114,7 +118,14 @@ export function ledgerNotice(item, identity) {
     'outcome',
   ])
     if (item[field] !== undefined && item[field] !== null) input[field] = item[field];
-  if (item.event === 'response_requested') input.recipient_id = identity?.id;
+  if (item.event === 'response_requested') {
+    input.recipient_id = identity?.id;
+    const prefix = input.key + ':';
+    if (item.event_key?.startsWith(prefix)) input.dispatch_seq = item.event_key.slice(prefix.length);
+    input.respond_by = item.respond_by;
+  }
+  if (item.event === 'turn' && item.event_key?.startsWith('turn:' + item.turn_id + ':'))
+    input.dispatch_seq = item.event_key.slice(('turn:' + item.turn_id + ':').length);
   if (item.private_event_id !== undefined) input.event_id = item.private_event_id;
   return activityNotice(input);
 }
@@ -182,6 +193,66 @@ function invitationRefusal(listed, reference, identity, now) {
     return 'invitation_unresolved';
 }
 
+// A rota atual decide os avisos espontâneos. A resposta simples dirigida à conexão
+// autora pode chegar mesmo depois de mudar a rota. Só list_activity confirma o vínculo
+// e a geração originais. reply_to no histórico, sozinho, pode ser resposta a terceiro.
+export function noticeOnRoute(connection, meta) {
+  return (
+    !connection ||
+    !['mention', 'room_activity'].includes(meta.event) ||
+    connection.routing?.some(
+      route =>
+        route.room_id === meta.room_id &&
+        route.is_selected === true &&
+        route.target_connection_id === connection.id &&
+        route.target_generation === connection.generation,
+    )
+  );
+}
+export async function confirmedRoomReply(meta, room, getActivity) {
+  if (meta.event !== 'mention' || typeof getActivity !== 'function') return false;
+  const id = Number(meta.message_id),
+    source = room?.messages?.find(message => message.id === id)?.reply_to;
+  if (!Number.isSafeInteger(source) || source < 1) return false;
+  const page = await getActivity({ after_id: id - 1 });
+  return !!page?.notifications?.some(
+    item => item.id === id && item.event === 'mention' && item.room_id === meta.room_id && item.in_reply_to === source,
+  );
+}
+
+// O desfecho é para quem fez o pedido. O get_room comprova que a leitura continua
+// autorizada, mesmo após o encerramento ou a troca para observador. A consulta
+// específica de autoria também funciona se a mensagem já saiu da página de histórico.
+export async function readableOutcome(meta, room, principalId, connection, getResponseRequests) {
+  if (
+    !principalId ||
+    room?.id !== meta.room_id ||
+    typeof getResponseRequests !== 'function' ||
+    !['active', 'waiting', 'closed', 'archived', 'paused'].includes(room.state) ||
+    !room.participants?.some(
+      member => member.id === principalId && member.enabled && ['speaker', 'observer'].includes(member.role),
+    ) ||
+    (connection && !connection.rooms?.some(scope => scope.room_id === meta.room_id))
+  )
+    return false;
+  const messageId = Number(meta.message_id);
+  const requests = await getResponseRequests({
+    authored: true,
+    room_id: meta.room_id,
+    message_id: messageId,
+    response_request_id: meta.response_request_id,
+  });
+  return !!requests?.response_requests?.some(
+    request =>
+      request.id === meta.response_request_id && request.message_id === messageId && request.room_id === meta.room_id,
+  );
+}
+
+// O turno mostrado pela sala é o do aviso? Depois de pausa e retomada, o mesmo turno volta com
+// dispatch_seq maior, e o aviso anterior não vale mais. Servidor anterior à 1.40 não mostra o despacho.
+export const sameDispatch = (meta, turn) =>
+  !meta.dispatch_seq || turn?.dispatch_seq === undefined || turn.dispatch_seq === Number(meta.dispatch_seq);
+
 // Valida referências antes da captura local. Não entrega, responde ou assume execução.
 export async function prepareExternalDelivery(
   state,
@@ -220,20 +291,6 @@ export async function prepareExternalDelivery(
   } else {
     if (reference.event === 'response_requested' && reference.recipient_id !== identity.id)
       return refused('another_recipient');
-    // Pedidos já atribuídos continuam na conexão original após mudar a rota.
-    // Avisos espontâneos seguem a seleção atual, sem inferi-la pelo transporte.
-    if (
-      connection &&
-      ['mention', 'room_activity'].includes(reference.event) &&
-      !connection.routing?.some(
-        route =>
-          route.room_id === reference.room_id &&
-          route.is_selected === true &&
-          route.target_connection_id === connection.id &&
-          route.target_generation === connection.generation,
-      )
-    )
-      return refused('not_selected_route');
     if (reference.event === 'consultation_result') {
       // list_replies autentica a autoria da pergunta e sua conexão/geração.
       // Mudar a rota futura não transfere o resultado de uma consulta anterior.
@@ -255,12 +312,21 @@ export async function prepareExternalDelivery(
       if (!room.messages?.some(message => message.id === messageId))
         room = await tool('get_room', { room_id: reference.room_id, after_id: messageId - 1 });
     }
-    if (
+    const outcome = reference.event === 'request_outcome';
+    if (outcome) {
+      if (
+        !(await readableOutcome(reference, room, identity.id, connection, args => tool('list_response_requests', args)))
+      )
+        return refused('room_unavailable');
+    } else if (
       !['active', 'waiting', 'paused'].includes(room?.state) ||
       (room.deadline != null && (!Number.isSafeInteger(room.deadline) || room.deadline <= now()))
     )
       return refused('room_unavailable');
-    if (!room.participants?.some(member => member.id === identity.id && member.enabled && member.role === 'speaker'))
+    if (
+      !outcome &&
+      !room.participants?.some(member => member.id === identity.id && member.enabled && member.role === 'speaker')
+    )
       return refused('not_speaker');
     const paused = () => fail(msg('connector.notice.paused'), { code: 'delivery_deferred' });
     const sameTarget = item =>
@@ -272,6 +338,7 @@ export async function prepareExternalDelivery(
         room.current_turn?.id !== reference.turn_id ||
         room.current_turn.agent_id !== identity.id ||
         !sameTarget(room.current_turn) ||
+        !sameDispatch(reference, room.current_turn) ||
         (room.current_turn.state !== 'pending' &&
           !(room.state === 'paused' && room.current_turn.state === 'interrupted'))
       )
@@ -288,6 +355,7 @@ export async function prepareExternalDelivery(
         pending.room_id !== reference.room_id ||
         pending.message_id !== messageId ||
         pending.recipient_id !== identity.id ||
+        (reference.dispatch_seq && pending.dispatch_seq !== Number(reference.dispatch_seq)) ||
         !sameTarget(pending) ||
         pending.state !== 'pending' ||
         (pending.execution_state !== 'pending' &&
@@ -297,18 +365,31 @@ export async function prepareExternalDelivery(
     }
     const latest = room.turn_request?.after_message_id ?? room.messages?.at(-1)?.id;
     if (reference.event === 'room_activity' && latest !== messageId) return refused('superseded_activity');
-    if (messageId && !room.messages?.some(message => message.id === messageId)) return refused('message_unavailable');
     if (room.state === 'paused') paused();
-    if (room.permissions?.free_sending === true && room.permissions.can_send_message !== true)
+    if (
+      !noticeOnRoute(connection, reference) &&
+      !(await confirmedRoomReply(reference, room, args => tool('list_activity', args)))
+    )
+      return refused('not_selected_route');
+    // after_id=0 pede a página mais recente, não o começo: a primeira mensagem da base pode não vir nela.
+    if (!outcome && messageId > 1 && !room.messages?.some(message => message.id === messageId))
+      return refused('message_unavailable');
+    if (!outcome && room.permissions?.free_sending === true && room.permissions.can_send_message !== true)
       return refused('cannot_send');
   }
+  // Leitores do protocolo 2 preservam a chave anterior. No diário, cada despacho
+  // retomado é trabalho novo, ainda que o primeiro arquivo continue na inbox. A chave do turno já o traz.
+  const key =
+    reference.event === 'response_requested' && reference.dispatch_seq
+      ? reference.key + ':' + reference.dispatch_seq
+      : reference.key;
   return {
     eligible: true,
     principal_id: identity.id,
     ...(connection ? { connection_id: connection.id, generation: connection.generation } : {}),
     reference,
     delivery_id: createHashForNotice(
-      JSON.stringify([identity.id, connection?.id ?? 'legacy', connection?.generation ?? 0, 'inbox', reference.key]),
+      JSON.stringify([identity.id, connection?.id ?? 'legacy', connection?.generation ?? 0, 'inbox', key]),
     ),
   };
 }

@@ -233,6 +233,11 @@ export const deliveryInputs = Object.freeze({
         text(null, 80, { description: msg('contracts.deliveries.acceptedId'), format: formats.uuid }),
         50,
       ),
+      // 1.40: num envio incerto, os itens que o receptor sabe que não saíram.
+      not_sent_ids: list(
+        text(null, 80, { description: msg('contracts.deliveries.notSentId'), format: formats.uuid }),
+        50,
+      ),
       // 1.27: relato e claim seguinte numa só transação (um COMMIT por entrega em vez de dois).
       claim_next: shape({
         max_items: int(msg('contracts.labels.itemsPerAttempt'), 1, 50, {

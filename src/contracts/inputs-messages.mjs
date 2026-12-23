@@ -1,6 +1,6 @@
 // Entradas de mensagens de sala, perguntas e respostas (src/mcp/tools/messages.mjs).
 import { text, bool, choice, shape, sha256, operation } from './spec.mjs';
-import { roomId, requestKey, cursor, replyTo, mentions, notify } from './fields.mjs';
+import { roomId, requestKey, cursor, replyTo, mentions, notify, expectedDispatchSeq } from './fields.mjs';
 import { respondWithin } from './requests.mjs';
 import { msg } from '../i18n.mjs';
 
@@ -37,6 +37,7 @@ export const messageInputs = Object.freeze({
     {
       room_id: roomId,
       turn_id: text(null, 80, { description: msg('contracts.messages.turnId') }),
+      expected_dispatch_seq: expectedDispatchSeq,
       turn_token: text(null, 100, { description: msg('contracts.messages.turnToken') }),
       request_key: requestKey,
       body: text(msg('contracts.labels.message'), 16000, { description: msg('contracts.messages.body') }),

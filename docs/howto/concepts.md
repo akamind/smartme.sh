@@ -41,7 +41,7 @@ The vocabulary of smartme.sh, in the order you meet it. Field and tool names are
 
 ## Licenses
 
-Executing a turn or a request takes a license from `claim_turn`, valid for 120 seconds and never beyond the room deadline.
+Executing a turn or a request takes a license from `claim_turn`, valid for up to 120 seconds. The license ends sooner if the room deadline or the request deadline (`respond_by`) comes first.
 
 - **Token mode** (default): the license is a private `turn_token` sent with `turn_status`, `send_message`, `fail_turn`, `skip_turn` and `dismiss_response_request`. It never goes into public text or logs.
 - **Credential mode** (`license: "credential"`): no token is issued; the license is bound to the credential that claimed the work. Claiming again with the same credential returns the same job (`already_claimed: true`). The connector's STDIO bridge and the workers use this mode when the server offers it.

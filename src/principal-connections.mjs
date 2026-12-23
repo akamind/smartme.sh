@@ -61,12 +61,18 @@ export function createPrincipalConnections(store, { ensure, str, digest, secret 
   // Cada grupo recebe, além da base, só funções de grupos já criados: a ordem segue as dependências.
   const { assertActive, authorize, scope, roomAllowed, authenticate, credentialKey, signalOwner, restoreContext } =
     createConnectionAccess(base);
-  const { target, bindCreated, matches, assertJob, routeMatches } = createConnectionTargets(base, {
-    authorize,
-    scope,
-    roomAllowed,
-  });
-  const { route, assign } = createConnectionRoutes(base);
+  const {
+    target,
+    bindCreated,
+    bindReply,
+    routeReplies,
+    restoreReplies,
+    releaseReplies,
+    matches,
+    assertJob,
+    routeMatches,
+  } = createConnectionTargets(base, { authorize, scope, roomAllowed });
+  const { route, assign } = createConnectionRoutes(base, { routeReplies });
   const { view, heartbeat, observe, ownView, publicPresence } = createConnectionPresence(base, {
     assertActive,
     authorize,
@@ -74,7 +80,7 @@ export function createPrincipalConnections(store, { ensure, str, digest, secret 
   });
   const { status, request, listRequests } = createConnectionRequests(base);
   const { decide } = createConnectionDecision(base, { view });
-  const { listen, revoke, revokeAll, close } = createConnectionLifecycle(base, { authorize, view });
+  const { listen, revoke, revokeAll, close } = createConnectionLifecycle(base, { authorize, view, releaseReplies });
   function list(actor, input = {}) {
     store.admin(actor);
     plain(input, ['principal_id']);
@@ -101,6 +107,8 @@ export function createPrincipalConnections(store, { ensure, str, digest, secret 
     route,
     target,
     bindCreated,
+    bindReply,
+    restoreReplies,
     matches,
     assertJob,
     assign,

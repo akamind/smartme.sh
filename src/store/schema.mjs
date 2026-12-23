@@ -240,6 +240,12 @@ function redactionSchema(store) {
       redacted_by: 'TEXT REFERENCES principals(id)',
       redaction_reason: 'TEXT',
     });
+  // Até a 1.39, remover um trecho de outra mensagem também o trocava no resumo, que deixava de ser igual
+  // à conclusão e não acompanhava mais as remoções dela: podia guardar texto já removido. Sem conclusão
+  // igual, a origem não se comprova e o resumo sai; a conclusão, com as remoções, segue no histórico.
+  store.run(`UPDATE rooms SET summary='' WHERE summary<>''
+    AND EXISTS(SELECT 1 FROM messages WHERE room_id=rooms.id AND redacted_at IS NOT NULL)
+    AND NOT EXISTS(SELECT 1 FROM messages WHERE room_id=rooms.id AND kind='conclusion' AND body=rooms.summary)`);
 }
 // Escada contígua a partir de 9 terminando em SCHEMA_VERSION. Conferida no
 // carregamento do módulo: um passo novo sem subir a constante (ou o contrário)

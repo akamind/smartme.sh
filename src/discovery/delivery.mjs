@@ -23,6 +23,8 @@ export function deliverySection() {
     report_error_codes: [...contract.reportErrorCodes],
     // 1.27: report_delivery_attempt aceita claim_next e devolve a próxima tentativa em next.
     report_claim_next: true,
+    // 1.40: com outcome uncertain, aceita not_sent_ids, os itens da tentativa que não saíram.
+    report_not_sent_ids: true,
     // Nova tentativa (1.13.1): espera que dobra de backoff_ms[0] até o teto backoff_ms[1], com
     // delivery_deferred contando como tentativa; failed na tentativa max_attempts, derivada do
     // orçamento de budget_hours de espera programada. max_attempts segue com o valor novo.

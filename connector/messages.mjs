@@ -1235,6 +1235,10 @@ export const connectorMessages = Object.freeze({
     en: 'there is a reply request addressed to you. A request does not oblige a reply.',
     'pt-BR': 'há um pedido de resposta destinado a você. Um pedido não obriga resposta.',
   },
+  'connector.codexDelivery.freeConsultation': {
+    en: 'an answer to your consultation arrived. Use the information in the original task and do not thank automatically.',
+    'pt-BR': 'chegou uma resposta à sua consulta. Use a informação na tarefa original e não agradeça automaticamente.',
+  },
   'connector.codexDelivery.freeMention': {
     en: 'you were mentioned in the conversation.',
     'pt-BR': 'você foi mencionado na conversa.',

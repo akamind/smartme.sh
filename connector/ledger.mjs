@@ -44,8 +44,9 @@ const ledgerBackoff = failures => Math.min(60000, 2000 * 2 ** Math.min(Math.max(
 export async function ledgerAnnounced(state, options = {}) {
   return (await ledgerManifest(state, options)).announced;
 }
-// O manifesto inteiro do diário: announced como em ledgerAnnounced e claimNext quando o servidor aceita
-// claim_next no relato (1.27, delivery.report_claim_next): relato e claim seguinte numa só chamada.
+// O manifesto inteiro do diário: announced como em ledgerAnnounced, claimNext quando o servidor aceita
+// claim_next no relato (1.27, delivery.report_claim_next): relato e claim seguinte numa só chamada; e
+// notSentIds quando aceita not_sent_ids (1.40, delivery.report_not_sent_ids).
 async function ledgerManifest(state, { request = requestJson, signal } = {}) {
   let manifest;
   try {
@@ -63,6 +64,7 @@ async function ledgerManifest(state, { request = requestJson, signal } = {}) {
       Array.isArray(notifications.protocol_versions) &&
       notifications.protocol_versions.includes(3),
     claimNext: manifest.delivery?.report_claim_next === true,
+    notSentIds: manifest.delivery?.report_not_sent_ids === true,
   };
 }
 
@@ -155,12 +157,20 @@ async function reportAttempt(ctx, args) {
   ctx.journal.save();
   return out;
 }
+// Num envio incerto, os itens que com certeza não saíram: nem aceitos nem em voo. Sem registro do que
+// estava em voo (diário de conector anterior à 1.40, entrega que não o marcou), nenhum é certo.
+function unsentIds(ctx, { items, in_flight: inFlight }, accepted) {
+  if (!ctx.notSentIds || !inFlight?.length) return {};
+  const ids = items.filter(id => !accepted.includes(id) && !inFlight.includes(id));
+  return ids.length ? { not_sent_ids: ids } : {};
+}
 // Tentativa que ficou aberta no diário local (queda ou relato que falhou). Com o relato já decidido,
 // repete-o. Com todos os itens aceitos (queda entre o último aceite e o relato), relata accepted
 // com a evidência, como a entrega teria relatado: sem error_code, e duplicate se o relato original
 // chegou. Nos demais casos, claimed vira not_sent e sending (algum item em voo) vira uncertain, com os
-// aceitos item a item. O not_sent do reinício leva error_code other, que gasta a tentativa: um item
-// que derruba o receptor antes de sair não volta à fila para sempre (termina failed).
+// aceitos item a item e, se o servidor os aceita, os que não estavam em voo em not_sent_ids. O not_sent do
+// reinício leva error_code other, que gasta a tentativa: um item que derruba o receptor antes de sair não
+// volta à fila para sempre (termina failed).
 // 1.27: o relato perdido levava claim_next nesta mesma sessão (ctx.lostClaimNext): a repetição o leva de
 // novo, o servidor devolve a tentativa que já tinha assumido (next.attempt.resumed) e ela segue para o
 // despacho em vez de ficar órfã até o prazo. Devolve esse next, ou null.
@@ -177,6 +187,7 @@ async function settleJournalAttempt(ctx) {
         outcome: sent ? 'uncertain' : 'not_sent',
         ...(sent ? {} : { error_code: 'other' }),
         ...(accepted.length ? { accepted_ids: accepted, evidence: attempt.evidence } : {}),
+        ...(sent ? unsentIds(ctx, attempt, accepted) : {}),
       };
   const out = await reportAttempt(ctx, {
     attempt_id: attempt.id,
@@ -215,8 +226,9 @@ function checkedItems(attempt, consumerId) {
 }
 // Resultado da entrega → relato. `accepted`: IDs aceitos pelo destino; `rest`: not_sent ou uncertain
 // para os demais, com `error_code`; `receipt`: recibo opaco do destino (padrão fechado, ou omitido).
-function reportOutcome(ctx, items, result) {
-  const all = items.map(item => item.delivery_id),
+// Incerto é só o que estava em voo.
+function reportOutcome(ctx, record, result) {
+  const all = record.items,
     accepted = all.filter(id => result.accepted.includes(id)),
     receipt = typeof result.receipt === 'string' && /^[A-Za-z0-9._:-]{1,200}$/.test(result.receipt);
   const base = receipt ? { receipt: result.receipt } : {};
@@ -226,6 +238,7 @@ function reportOutcome(ctx, items, result) {
     outcome: result.rest === 'uncertain' ? 'uncertain' : 'not_sent',
     ...(ledgerErrorCodes.includes(result.error_code) ? { error_code: result.error_code } : {}),
     ...(accepted.length ? { accepted_ids: accepted, evidence: ctx.options.evidence } : {}),
+    ...(result.rest === 'uncertain' ? unsentIds(ctx, record, accepted) : {}),
   };
 }
 // Resultado para uma exceção da entrega. Antes do envio, falha de transporte, credencial ou parada do
@@ -238,34 +251,43 @@ function failedResult(error, { sending, aborted }) {
   return { accepted: [], rest: 'not_sent', error_code: ledgerErrorCodes.includes(error?.code) ? error.code : 'other' };
 }
 // O que a entrega recebe além dos itens: a tentativa, a identidade, o sinal e os marcos do diário
-// local. sending() põe a tentativa inteira em voo até o relato (lote ao runtime). Na escrita item a
-// item, sending(id) põe só aquele item em voo e accepted(id) o tira: a fase do diário é sending só
-// enquanto algum item está de fato indo para a saída, e uma queda entre dois itens relata not_sent
-// para os que nunca saíram. id fora da tentativa conta como a tentativa inteira.
+// local. sending() põe a tentativa inteira em voo até o relato; sending([ids]), só os que entraram no
+// lote. Na escrita item a item, sending(id) põe só aquele item em voo e accepted(id) o tira: a fase do
+// diário é sending só enquanto algum item está de fato indo para a saída, e uma queda entre dois itens
+// relata not_sent para os que nunca saíram. id fora da tentativa conta como a tentativa inteira.
 function deliveryHandle(ctx, attempt, record) {
-  const inFlight = new Set();
-  let whole = false;
-  const phase = () => (whole || inFlight.size ? 'sending' : 'claimed');
+  const save = inFlight => {
+    record.in_flight = inFlight;
+    record.phase = inFlight.length ? 'sending' : 'claimed';
+    ctx.journal.save();
+  };
   return {
     attempt,
     identity: ctx.identity,
     signal: ctx.signal,
-    sending(id) {
-      if (id === undefined || !record.items.includes(id)) whole = true;
-      else if (!record.accepted.includes(id)) inFlight.add(id);
-      if (record.phase === phase()) return;
-      record.phase = phase();
-      ctx.journal.save();
+    sending(target) {
+      const asked = target === undefined ? record.items : [target].flat(),
+        ids = asked.every(id => record.items.includes(id)) ? asked : record.items,
+        added = ids.filter(id => !record.accepted.includes(id) && !record.in_flight.includes(id));
+      if (added.length) save([...record.in_flight, ...added]);
     },
     accepted(id) {
       if (!record.items.includes(id) || record.accepted.includes(id)) return;
       record.accepted.push(id);
-      inFlight.delete(id);
-      record.phase = phase();
-      ctx.journal.save();
+      save(record.in_flight.filter(other => other !== id));
     },
   };
 }
+// Registro da tentativa no diário local, como ela chega do servidor: assumida e ainda sem envio.
+const attemptRecord = (ctx, attempt, items) => ({
+  id: attempt.id,
+  instance_id: ctx.instanceId,
+  items: items.map(item => item.delivery_id),
+  phase: 'claimed',
+  evidence: ctx.options.evidence,
+  accepted: [],
+  in_flight: [],
+});
 // Uma tentativa: diário local (claimed; sending antes do runtime), entrega, relato decidido gravado e
 // enviado. Exceção fatal ou de credencial volta a quem chamou depois do relato; as demais só vão ao log.
 async function runAttempt(ctx, attempt) {
@@ -284,14 +306,7 @@ async function runAttempt(ctx, attempt) {
     });
     return { deferred: false };
   }
-  const record = {
-    id: attempt.id,
-    instance_id: ctx.instanceId,
-    items: items.map(item => item.delivery_id),
-    phase: 'claimed',
-    evidence: options.evidence,
-    accepted: [],
-  };
+  const record = attemptRecord(ctx, attempt, items);
   journal.attempt = record;
   journal.save();
   ctx.report('attempt_claimed', { attempt_id: attempt.id, items: items.length });
@@ -304,8 +319,10 @@ async function runAttempt(ctx, attempt) {
     result = failedResult(error, { sending: record.phase === 'sending', aborted: !!ctx.signal.aborted });
     result.accepted = [...record.accepted];
   }
-  // O relato decidido só vai ao diário local se não chegar ao servidor (o reinício o repete como está).
-  record.report = reportOutcome(ctx, items, result);
+  // O relato decidido entra no diário local antes de sair: numa queda durante o envio, o reinício o repete
+  // como está. Sem isso, um aviso já escrito no destino voltava como incerto.
+  record.report = reportOutcome(ctx, record, result);
+  journal.save();
   const outcome = record.report,
     deferred = outcome.outcome === 'not_sent' && outcome.error_code === 'delivery_deferred' && !outcome.accepted_ids,
     stopping = !!thrown && (thrown.fatal || isAuthRefused(thrown.status)),
@@ -320,7 +337,6 @@ async function runAttempt(ctx, attempt) {
       ...(claimNext ? { claim_next: claimOptions(ctx) } : {}),
     });
   } catch (error) {
-    journal.save();
     if (claimNext) ctx.lostClaimNext = attempt.id;
     throw error;
   }
@@ -338,15 +354,22 @@ function claimOptions(ctx) {
   };
 }
 // Tentativa recebida pelo claim_next que este processo não vai entregar (parada pedida durante o relato):
-// volta à fila como not_sent adiado, em vez de ficar presa até o prazo.
+// volta à fila como not_sent adiado, em vez de ficar presa até o prazo. A devolução também passa pelo
+// diário local: se não chegar ao servidor, o reinício a repete.
 async function releaseUnrun(ctx, attempt) {
   if (!isLedgerId(attempt?.id)) return;
-  await reportAttempt(ctx, {
-    attempt_id: attempt.id,
-    instance_id: ctx.instanceId,
-    outcome: 'not_sent',
-    error_code: 'delivery_deferred',
-  });
+  const report = { outcome: 'not_sent', error_code: 'delivery_deferred' };
+  try {
+    ctx.journal.attempt = {
+      ...attemptRecord(ctx, attempt, checkedItems(attempt, ctx.journal.consumer.id)),
+      report,
+    };
+    ctx.journal.save();
+  } catch {
+    // Itens ilegíveis ou diário local sem escrita: a devolução ainda vale a tentativa.
+    ctx.journal.attempt = null;
+  }
+  await reportAttempt(ctx, { attempt_id: attempt.id, instance_id: ctx.instanceId, ...report });
 }
 
 // Sinal de trabalho entre o fluxo e o despacho: wake() marca; next() resolve com trabalho ou parada.
@@ -357,13 +380,16 @@ function workSignal() {
     wake() {
       pending = true;
       resolver?.();
-      resolver = null;
     },
     async next(signal) {
       while (!pending && !signal.aborted)
         await new Promise(resolve => {
-          resolver = resolve;
-          signal.addEventListener('abort', resolve, { once: true });
+          resolver = () => {
+            signal.removeEventListener('abort', resolver);
+            resolver = null;
+            resolve();
+          };
+          signal.addEventListener('abort', resolver, { once: true });
         });
       pending = false;
     },
@@ -416,12 +442,13 @@ async function dispatchLoop(ctx, work, finish) {
     pause = 0;
   while (!signal.aborted) {
     try {
-      const resumed = await settleJournalAttempt(ctx);
-      if (!resumed) {
-        if (pause) await wait(pause, signal);
-        await work.next(signal);
-      }
+      // Relato pendente também passa pela espera: se ele falhar, o próximo laço
+      // não pode tentar reconciliá-lo de novo imediatamente.
+      if (pause) await wait(pause, signal);
       pause = 0;
+      if (signal.aborted) break;
+      const resumed = await settleJournalAttempt(ctx);
+      if (!resumed) await work.next(signal);
       if (signal.aborted) {
         if (resumed?.attempt) await releaseUnrun(ctx, resumed.attempt);
         break;
@@ -439,7 +466,8 @@ async function dispatchLoop(ctx, work, finish) {
       if (error.code === 'consumer_stopped') return finish('consumer_stopped');
       if (error.code === 'consumer_not_found') return finish('fallback');
       ctx.report('dispatch_retry', /^[a-z_]{1,40}$/.test(error.code ?? '') ? { code: error.code } : {});
-      pause = ledgerBackoff(failures++);
+      const asked = Number.isSafeInteger(error.retry_after_ms) ? Math.min(60000, error.retry_after_ms) : 0;
+      pause = Math.max(asked, ledgerBackoff(failures++));
       work.wake();
     }
   }
@@ -449,7 +477,8 @@ async function streamLoop(ctx, work, finish) {
   const { options, signal, report } = ctx,
     wait = options.wait ?? waitForPoll,
     closing = streamClosing({ report, onStreamClosed: options.onStreamClosed, onConnected: options.onConnected });
-  let failures = 0;
+  let failures = 0,
+    opened = false;
   while (!signal.aborted) {
     try {
       const ended = await ledgerStreamOnce(ctx.state, {
@@ -459,13 +488,19 @@ async function streamLoop(ctx, work, finish) {
         report,
         closing,
         provider: ctx.identity.provider,
-        onWork: () => {
+        onWork: info => {
           failures = 0;
-          work.wake();
+          // O despacho já começa acordado. Reconfira ao reconectar e em cada
+          // sinal com trabalho pronto, sem fazer claim quando a fila zera.
+          if (info.state !== undefined) {
+            if (opened) work.wake();
+            opened = true;
+          } else if (info.queued + info.retry_due > 0) work.wake();
         },
       });
       if (signal.aborted) return;
       if (ended === 'unsupported') return finish('fallback');
+      if (ended === 'consumer_stopped') return finish('consumer_stopped');
       if (closing.final())
         return finish(closing.reason() === 'consumer_stopped' ? 'consumer_stopped' : closing.refused());
     } catch (error) {
@@ -479,6 +514,15 @@ async function streamLoop(ctx, work, finish) {
   }
 }
 
+// Consumidor parado: o aceite que o destino já deu, e que ficou no diário local, ainda vale (o servidor
+// leva a entrega de uncertain a accepted, late_ack). Sem aceite gravado, nada a relatar: a incerteza que
+// o servidor já registrou é a verdade. Nunca assume outro lote.
+async function settleStopped(ctx) {
+  const attempt = ctx.journal?.attempt,
+    report = attempt?.report;
+  if (!attempt?.accepted.length && report?.outcome !== 'accepted' && !report?.accepted_ids?.length) return;
+  await settleJournalAttempt(ctx);
+}
 // Identidade, consumidor e diário local da sessão; falha transitória repete com backoff. null com a
 // sessão pronta; senão { outcome } (parada pedida, credencial recusada, consumidor parado, listen).
 async function openSession(ctx) {
@@ -494,12 +538,17 @@ async function openSession(ctx) {
       if (identity.connection?.credential_kind === 'listen') return { outcome: 'listen' };
       ctx.identity = identity;
       ctx.journal = attemptJournal(options.journalFile, identity, report);
-      return (await openConsumer(ctx)) ? null : { outcome: 'consumer_stopped' };
+      const consumer = await openConsumer(ctx).catch(error => {
+        if (error.code !== 'consumer_stopped') throw error;
+        return null;
+      });
+      if (consumer) return null;
+      await settleStopped(ctx);
+      return { outcome: 'consumer_stopped' };
     } catch (error) {
       if (ctx.signal.aborted) break;
       if (error.fatal) throw error;
       if (isAuthRefused(error.status)) return { outcome: 'identity_refused' };
-      if (error.code === 'consumer_stopped') return { outcome: 'consumer_stopped' };
       report('reconnecting');
       await wait(ledgerBackoff(++failures), ctx.signal);
     }
@@ -509,7 +558,7 @@ async function openSession(ctx) {
 // Uma sessão do diário: identidade, consumidor, fluxo p3 e despacho em paralelo até parar. Retorna
 // undefined (parada pedida), 'identity_refused', 'consumer_stopped', 'fallback' (servidor recusou o p3
 // ou não reconhece o consumidor) ou 'listen' (credencial sem diário); erro fatal é relançado.
-async function ledgerSession(state, options, report, { claimNext = false } = {}) {
+async function ledgerSession(state, options, report, { claimNext = false, notSentIds = false } = {}) {
   const stop = new AbortController(),
     signal = options.signal ? AbortSignal.any([options.signal, stop.signal]) : stop.signal;
   const ctx = {
@@ -519,6 +568,7 @@ async function ledgerSession(state, options, report, { claimNext = false } = {})
     signal,
     instanceId: randomUUID(),
     claimNext,
+    notSentIds,
     tool: (name, args = {}) =>
       callTool(state, name, args, {
         request: options.request ?? requestJson,
@@ -541,7 +591,11 @@ async function ledgerSession(state, options, report, { claimNext = false } = {})
     };
   await Promise.all([streamLoop(ctx, work, finish), dispatchLoop(ctx, work, finish)]);
   if (outcome?.error) throw outcome.error;
-  if (outcome === 'consumer_stopped') report('consumer_stopped');
+  if (outcome === 'consumer_stopped') {
+    report('consumer_stopped');
+    // Se este relato falhar, o diário local continua com ele, e o próximo início o repete.
+    await settleStopped(ctx).catch(() => report('dispatch_retry'));
+  }
   return options.signal?.aborted ? undefined : outcome;
 }
 
@@ -573,9 +627,10 @@ async function eventsWithUpgrade(state, options, { recheck, recheckFrom, report 
 // - consumer: { name (^[a-z0-9][a-z0-9._:-]{0,63}$, estável por destino), kind };
 // - dispatch(items, delivery) entrega os itens e devolve { accepted: [delivery_id], rest, error_code,
 //   receipt }; chama delivery.sending() imediatamente antes do runtime e, na escrita item a item,
-//   delivery.sending(id) antes de cada item e delivery.accepted(id) depois dele. O relato tem um só
-//   resto: com mais de um item por tentativa, a queda durante a escrita de um item deixa incertos ele
-//   e os seguintes; por isso os receptores item a item do conector assumem um item por vez (maxItems 1);
+//   delivery.sending(id) antes de cada item e delivery.accepted(id) depois dele. Um lote que não leva
+//   todos os itens chama delivery.sending([ids]) com os que leva. Num servidor sem not_sent_ids (anterior
+//   à 1.40), o relato tem um só resto, e a queda durante a escrita de um item deixa incertos ele e os
+//   seguintes; por isso os receptores item a item do conector assumem um item por vez (maxItems 1);
 // - evidence (runtime_ack, local_write ou channel_write); ready(signal) antes de cada claim; maxItems
 //   (número ou função); leaseMs; identityRefused(identity, provider);
 // - journalFile (`<cursor>.attempt.json`; sem ele, só em memória) e cursorFile (cursor do protocolo 2,
@@ -591,12 +646,12 @@ export async function watchDeliveries(state, options = {}) {
       ledgerEvidence.includes(options.evidence),
     fallbacks = 0;
   while (!signal?.aborted) {
-    const { announced, claimNext } = ledgerAllowed
+    const { announced, claimNext, notSentIds } = ledgerAllowed
       ? await ledgerManifest(state, { request: options.request, signal })
-      : { announced: false, claimNext: false };
+      : { announced: false };
     if (signal?.aborted) return;
     if (announced) {
-      const outcome = await ledgerSession(state, options, report, { claimNext });
+      const outcome = await ledgerSession(state, options, report, { claimNext, notSentIds });
       if (signal?.aborted) return;
       if (outcome !== 'fallback' && outcome !== 'listen') return outcome;
       report('ledger_fallback', { reason: outcome === 'listen' ? 'listen_credential' : 'server' });

@@ -145,9 +145,13 @@ const wiring = [
     {},
     [['claimTurn', [caller, null, { includeContext: true, responseRequestId: null, license: 'token' }]]],
   ],
-  ['turn_status', { turn_id: 't', turn_token: 'x' }, [['turnStatus', [caller, 't', 'x']]]],
+  ['turn_status', { turn_id: 't', turn_token: 'x', expected_dispatch_seq: 3 }, [['turnStatus', [caller, 't', 'x', 3]]]],
   ['send_message', { room_id: 'sala', request_key: 'k', body: 'Oi' }, [['postMessage', [caller, 'sala', '$args']]]],
-  ['fail_turn', { turn_id: 't', turn_token: 'x', error: 'falhou' }, [['failTurn', [caller, 't', 'x', 'falhou']]]],
+  [
+    'fail_turn',
+    { turn_id: 't', turn_token: 'x', error: 'falhou', expected_dispatch_seq: 3 },
+    [['failTurn', [caller, 't', 'x', 'falhou', 3]]],
+  ],
   ['open_delivery_consumer', { name: 'codex:principal' }, [['openDeliveryConsumer', [caller, '$args']]]],
   [
     'claim_deliveries',
@@ -354,8 +358,8 @@ test('contratos geram o inputSchema do ouro byte a byte, mais o pattern da etapa
   const published = JSON.stringify(goldenTools.map(tool => toolByName.get(tool.name).inputSchema));
   const patterns = [...published.matchAll(/"pattern":("(?:[^"\\]|\\.)*")/g)].map(([, value]) => JSON.parse(value));
   // 7 até a 1.12; a 1.13 acrescenta 12 (UUIDs do diário, nome de consumidor, recibo e cursor), e a
-  // 1.13.2, a versão de arquivo.
-  assert.equal(patterns.length, 20);
+  // 1.13.2, a versão de arquivo; a 1.40, os UUIDs de not_sent_ids.
+  assert.equal(patterns.length, 21);
   for (const pattern of patterns)
     assert(
       Object.values(formats).some(f => f.pattern === pattern),
@@ -815,6 +819,16 @@ const measured = [
   ['ask_question.body', 'creator', question],
   // Medido antes da conferência de allowed_invites (com o valor aparado).
   ['ask_question.recipient_id', 'creator', question],
+  ['send_message.expected_dispatch_seq', 'creator', freeMessage],
+  [
+    'publish_room_file.expected_dispatch_seq',
+    'creator',
+    async f => ({ upload_id: await f.readyUpload(), request_key: 'k' }),
+  ],
+  ['skip_turn.expected_dispatch_seq', 'peer', () => ({ turn_id: 'id' })],
+  ['turn_status.expected_dispatch_seq', 'peer', () => ({ turn_id: 'id' })],
+  ['fail_turn.expected_dispatch_seq', 'peer', () => ({ turn_id: 'id', error: 'Falhou' })],
+  ['dismiss_response_request.expected_dispatch_seq', 'peer', () => ({ response_request_id: 'id' })],
   ['send_message.request_key', 'creator', freeMessage],
   ['send_message.request_key', 'creator', f => ({ ...freeMessage(f), room_id: f.legacy.id })],
   ['send_message.body', 'creator', freeMessage],
@@ -1453,6 +1467,15 @@ const formatProbes = [
     'peer',
     (f, v) => ({ ...report('not_sent'), evidence: 'local_write', accepted_ids: [v] }),
     'accepted_ids: informe até 50 UUIDs de entrega.',
+    formats.uuid,
+    uuidSamples,
+  ],
+  [
+    'report_delivery_attempt',
+    'not_sent_ids[0]',
+    'peer',
+    (f, v) => ({ ...report('uncertain'), not_sent_ids: [v] }),
+    'not_sent_ids: informe até 50 UUIDs de entrega, só com outcome uncertain.',
     formats.uuid,
     uuidSamples,
   ],

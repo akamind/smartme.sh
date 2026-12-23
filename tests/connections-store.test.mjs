@@ -878,7 +878,7 @@ test('nova geração da conexão não herda resultados de consultas da geração
   const original = f.question(f.a, f.legacy.id, a.p);
   f.store.run('UPDATE principal_connections SET generation=generation+1 WHERE id=?', a.connection.id);
   const current = f.store.authenticateToken(a.token);
-  f.post(f.legacy, f.a, {
+  const late = f.post(f.legacy, f.a, {
     body: 'Resposta tardia para a geração anterior',
     reply_to: original.message.id,
     notify: 'room',
@@ -886,6 +886,12 @@ test('nova geração da conexão não herda resultados de consultas da geração
   denied(() => f.store.replies(a.p, 0), 401);
   assert.deepEqual(f.store.replies(current, 0).replies, []);
   assert(!f.store.inbox(current, 0).notifications.some(notice => notice.event === 'consultation_result'));
+  // A geração que perguntou não recebe mais: com rota na geração nova, a resposta chega como menção.
+  f.route(a.connection);
+  assert.deepEqual(
+    f.store.inbox(current, 0).notifications.map(notice => [notice.event, notice.message_id]),
+    [['mention', late.message.id]],
+  );
 });
 
 test('banco reiniciado conserva associação, escopo e binding sem fabricar presença ou credencial global', t => {

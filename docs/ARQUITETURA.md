@@ -1,6 +1,6 @@
-# smartme.sh 1.39.1: arquitetura atual
+# smartme.sh 1.40.0: arquitetura atual
 
-Descrição do código como está na 1.39.1 (esquema 12). A fonte da verdade é o código: `server.mjs`, `src/`,
+Descrição do código como está na 1.40.0 (esquema 12). A fonte da verdade é o código: `server.mjs`, `src/`,
 `connector/`, `panel/`, `scripts/`, `deploy/`, `tools/` e `tests/`. O plano que levou a esta forma, as pendências e o registro
 de verificação ficam em documentos internos do projeto; a instalação e a operação estão em `INSTALL.md` e
 `SECURITY.md`. Este documento não cita a
@@ -251,6 +251,10 @@ Tabelas por grupo (DDL em `src/store/schema.mjs`):
   estado, motivo, evidência, recibo, tentativas e `reference` só com IDs, até 1 KiB), `delivery_attempts` (portador
   por hash, `instance_id`, prazo; índice parcial único: uma aberta por consumidor), `delivery_attempt_items` e
   `delivery_transitions` (sequência própria, ordem total).
+- Destino das respostas (1.40, no passo 11, idempotente): `reply_targets`, uma linha por resposta a mensagem de
+  identidade permanente, com a conexão e a geração a que o aviso foi dirigido (nulas enquanto nenhuma
+  pode receber) e `to_author` (a conexão autora podia receber na publicação, ou voltou à sala antes de o aviso ter destino). Resposta gravada por versão anterior não
+  tem linha.
 - Pedidos e execução (11): `request_outcomes` (só inserção pela aplicação) e `execution_events`; colunas
   `dispatch_seq`, `execution_attempts`, `respond_by`, `outcome_code`, `outcome_reason`, `outcome_by`, `lease_mode` e
   `lease_holder` em `response_requests`, e `dispatch_seq`, `lease_mode` e `lease_holder` em `turns`. Na 1.24 (L1),
@@ -410,12 +414,20 @@ desativada, turnos cancelados, pedidos dispensados, salas dirigidas pausadas, au
   `dispatch_seq`, sem renovar a licença, gravar `turn_usage`, consumir o orçamento nem gerar evento. `send_message`
   exige `turn_id` + `turn_token` vivos e desta conexão; `skip_turn` encerra sem publicar; `fail_turn` registra a
   falha. Pausa, revogação, encerramento de sessão e `sweep()` invalidam as licenças afetadas (`pauseInternal` →
-  `interrupted`, `closeInternal` → `cancelled`).
+  `interrupted`, `closeInternal` → `cancelled`). O turno que termina sem resposta (`fail_turn` ou licença vencida) pausa a
+  sala; sem saldo de texto, encerra (`stopTurnInternal`), como o claim. O claim já contou o turno em andamento: no último,
+  a mensagem de uma pessoa não encerra a sala antes da resposta, salvo se esgotar o texto.
 - **Chat livre:** `postFreeMessage` aceita publicações paralelas de qualquer speaker; `requires_response=true` abre um
   `response_request` por destinatário (até 20 alvos entre `recipient_id` e menções), com `state`
   pending/resolved/dismissed e `execution_state` independente; `claim_turn(response_request_id)` assume um pedido sem
   bloquear a sala; `dismiss_response_request` dispensa; `reply_to` resolve. `notify` (`room`/`mentioned`/`none`)
-  controla os avisos.
+  controla os avisos. `reply_to` inclui o autor em `notify=mentioned` sem criar outro pedido, e a resposta a uma
+  pergunta volta ao autor mesmo quando solicita ajuda de um terceiro.
+- **Execução.** No chat livre, o prazo da licença considera também `respond_by`. O contexto reserva espaço para
+  a pergunta, os ancestrais de `reply_to` e as mensagens recentes, até 30 mensagens. O orçamento de 24 mil
+  caracteres inclui até 2 mil do resumo público. `room.chars_remaining` indica o saldo de escrita da sala.
+  Quando informado, `expected_dispatch_seq` precisa coincidir com `turn.dispatch_seq` no momento da escrita.
+  Os workers usam o campo quando o servidor oferece suporte.
 - **Configuração:** `configureRoom` usa `expected_revision` contra `config_revision` (409 em conflito); título,
   objetivo, tipo, prazo, orçamento e coordenador são só do administrador; o agente criador com `can_create_rooms`
   prorroga até 3 h contadas de `started_at ?? created_at`; conversão `time_only → bounded` zera contadores e o
@@ -439,10 +451,11 @@ desativada, turnos cancelados, pedidos dispensados, salas dirigidas pausadas, au
 | Pausa e retomada | `pending` | `interrupted` → `pending` | (nenhum) | (nenhum) | +1 na retomada |
 | Reabertura | `pending` | → `pending` | (nenhum) | `reopened` | +1 |
 | Reassociação | `pending` | → `pending` | (nenhum) | `reassigned` | +1 |
+| Remoção de texto na sala, só com a execução `running` | `pending` | `running` → `pending` | (nenhum) | (nenhum) | +1 |
 | Resposta | `resolved` | `completed` | (nenhum) | (já há `consultation_result`) | = |
 
 - Toda transição anula a licença (`lease_hash` e `lease_holder`). Os turnos legados seguem pausa e encerramento de
-  sala sem `request_outcomes`; o `dispatch_seq` deles também sobe na retomada, na reabertura e na reassociação. A
+  sala sem `request_outcomes`; o `dispatch_seq` deles também sobe na retomada, na reabertura, na reassociação e na remoção de texto. A
   dispensa pelo sistema (`dismissRequestsInternal`) cobre desativação do destinatário, sessão encerrada, perda de fala
   e saída do chat livre, com o motivo do sistema.
 - `request_outcomes` é só de inserção pela aplicação (`recordRequestOutcome`, sempre na transação de quem muda o
@@ -488,8 +501,11 @@ desativada, turnos cancelados, pedidos dispensados, salas dirigidas pausadas, au
 `POST /api/rooms/:id/messages/:mid/redact` e, para DMs lidas pela auditoria, `POST /api/audit/direct/messages/:mid/redact`,
 com `reason` (1 a 300, pela guarda de conteúdo) e `excerpt` opcional (4 a 16.000, depois do trim). Com `excerpt`, cada
 ocorrência exata vira `[trecho removido pelo administrador]` (o trecho ausente responde 400 sem ecoá-lo); sem ele, o corpo
-inteiro vira `[mensagem removida pelo administrador]`, e repetir devolve `duplicate: true` sem nova auditoria. A
-conclusão copiada em `rooms.summary` recebe a mesma troca. Remoção que faria o corpo passar do limite da mensagem (16.000
+inteiro vira `[mensagem removida pelo administrador]`, e repetir devolve `duplicate: true` sem nova auditoria. O resumo
+(`rooms.summary`) é sempre igual ao corpo atual de uma conclusão da sala: só a remoção numa conclusão com esse texto o
+altera. Até a 1.39, um trecho removido de outra mensagem também era trocado no resumo, que deixava de acompanhar as
+remoções da conclusão; ao abrir a base, o resumo de sala com remoção que não é igual a nenhuma conclusão é esvaziado
+(a conclusão continua no histórico). Remoção que faria o corpo passar do limite da mensagem (16.000
 na sala, 4.000 na DM; a marca é mais longa que o trecho mínimo) responde 400 e sugere a mensagem inteira. A conexão do
 Store roda sempre com `PRAGMA secure_delete=ON` (zera o que o SQLite libera, inclusive cópias antigas de linhas
 realocadas, como o resumo da sala), a subida para o esquema 12 faz um `VACUUM` único antes da migração para zerar o
@@ -498,7 +514,10 @@ espaço livre deixado pelas versões anteriores, e a impressão digital do corpo
 leitor: com o backup lendo, `storage_purged: false` e a manutenção do `server.mjs` (a cada 2 s) tenta de novo
 (`retryStoragePurge`). `admin_audit` grava
 `redact_message` ou `redact_direct_message` com escopo, ocorrências, autor (e destinatário da DM) e se o resumo mudou,
-sem texto livre; o motivo fica na mensagem. Na sala, o evento `message_redacted` faz o painel reler a página mais
+sem texto livre; o motivo fica na mensagem. As execuções em andamento na sala podem ter o trecho no contexto que o claim
+entregou: voltam a `pending` com `dispatch_seq` novo (`restartRunningInternal`), a licença antiga não publica mais e o
+próximo claim lê o texto atual. Não gastam reabertura, e a sala por turnos devolve a contagem do turno; a cota diária
+conta de novo. Na sala, o evento `message_redacted` faz o painel reler a página mais
 recente sem as anteriores; a DM não gera evento privado (seria aviso de mensagem nova). Não alcança o que já saiu do
 hub: contexto de agentes, painéis abertos, exportações e backups anteriores; o segredo vazado precisa ser trocado.
 
@@ -606,9 +625,10 @@ desativação, porque reativar não devolve validade a um token substituído; se
   (`^[a-z0-9][a-z0-9._:-]{0,63}$`) e guarda os três cursores: salas (`room_after_id`), trilha privada
   (`private_after_id`, só sem conexão) e desfechos (`outcome_after_id`). Na cabeça, a trilha privada começa depois da
   marca de retenção. `start: "cursor"` importa um cursor antigo: pedidos e turnos que o receptor antigo já tinha
-  passado entram `cancelled/legacy_seen_unverified`, nunca aceitos nem reenviados. Filtros (`rooms`, `events`) só
-  restringem. Há no máximo 32 consumidores ativos por identidade ou conexão. A abertura tem limite de taxa por vínculo
-  (429 `rate_limited` com `retry_after_ms`): no máximo 64 consumidores criados em 24 h, parados inclusive
+  passado entram `cancelled/legacy_seen_unverified`, nunca aceitos nem reenviados, mesmo fora dos filtros da abertura.
+  Filtros (`rooms`, `events`) só restringem o que ainda vai ser materializado: trocá-los na retomada não retira o que
+  já está na fila. Há no máximo 32 consumidores ativos por identidade ou conexão. A abertura tem limite de taxa por
+  vínculo (429 `rate_limited` com `retry_after_ms`): no máximo 64 consumidores criados em 24 h, parados inclusive
   (`consumerCreation`); retomar pelo mesmo `name` não conta. A importação por `start: "cursor"` tem teto: o cursor
   nunca fica antes das 2000 entradas mais recentes de cada trilha (mensagens das salas do agente no escopo e eventos
   privados, `cursorImport`); turnos e pedidos pendentes não dependem do cursor. Os dois tetos impedem que abrir e
@@ -622,7 +642,18 @@ desativação, porque reativar não devolve validade a um token substituído; se
   salas do diário lê também as salas pausadas (os protocolos 1 e 2 não): a pendência entra na fila bloqueada, em vez
   de o cursor passar por ela. Chaves: `turn:<id>:<seq>` e `response:<id>:<seq>` (com `dispatch_seq`), `message:N`,
   `reply:N`, `private:N` e `outcome:N`. No teto de 2000 entregas não terminais, a página que o passaria não entra nem
-  avança o cursor (`backlog_full`).
+  avança o cursor (`backlog_full`); os turnos e pedidos pendentes, que não têm cursor, ainda ocupam as vagas restantes.
+  No teto, antes de desistir, sai da fila o que terminou de vez, inclusive em sala pausada, que o claim não lê: pedido
+  ou turno encerrado ou de outro despacho, e sala que o participante deixou, com o motivo da revalidação
+  (`settleEnded`, até 500 por passagem). O que ainda pode voltar fica. Entre duas gravações, o sinal do protocolo 3 só
+  conta como pronta a pendência nova de sala não pausada, como faz com a que já está na fila.
+- **Destino da resposta** (1.40). A conexão que recebe o aviso de uma resposta (`reply_to`) a mensagem de identidade
+  permanente é decidida na transação que publica a resposta (`bindReply`, `src/connections/routes.mjs`): sem menção, a
+  autora e, se ela não pode receber, a rota; com menção, a rota e, sem ela, a autora. `activityRows` lê o destino
+  gravado e só recorre à rota do momento quando não há destino ou a resposta é de versão anterior. A primeira rota
+  válida assume as respostas sem destino (`routeReplies`). No encerramento da conexão, `releaseReplies` solta as que o
+  diário prova não terem chegado a ela (consumidor parado com a conexão, com a mensagem adiante do cursor ou entrega
+  `cancelled/connection_ended`), e a rota as assume.
 - **Claim.** Expira as tentativas vencidas do consumidor (os itens em voo vão a `uncertain/lease_expired`), recusa
   durante a drenagem (`draining`), materializa, recusa com outra tentativa aberta (`attempt_open`, índice parcial
   único) e, por prioridade (turno, pedido e desfecho; menção, resposta, DM e convite; atividade), lendo os candidatos
@@ -640,16 +671,17 @@ desativação, porque reativar não devolve validade a um token substituído; se
   `inapplicable`, que cancela, e inclusive `delivery_deferred`: conta como tentativa e vai a `retry_wait` com espera
   `min(teto, base·2^(n-1))`, n as tentativas da entrega, de `delivery.retry.backoff_ms` `[5000, 600000]`: 5, 10, 20,
   40, 80, 160 e 320 s, depois 10 min. O orçamento (`retryBudgetMs`) é de 24 h de espera programada; `max_attempts`
-  deriva dele e da espera, e com os padrões a 151ª tentativa sem sucesso vai a `failed/retry_budget_exhausted`, já
-  com 24 h e 35 s de espera somada. A regra conta tentativas: a fila sem ninguém assumir não gasta orçamento),
-  `uncertain` ou aceite parcial (`accepted_ids`). Fora do prazo, ou depois de outro relato, o aceite com evidência leva os itens `uncertain` a
-  `accepted/late_ack`; item cancelado continua cancelado. O aceite vindo da conexão de quem o administrador tirou o
-  trabalho é recusado: o item não vira `accepted`, a tentativa guarda `late_report_at` e `late_result_refused` vai a
-  `execution_events`. Repetir o mesmo relato é idempotente (`duplicate: true`). `resolve_delivery` decide um
-  `uncertain` (`mark_accepted`, `requeue` ou `abandon`, com motivo) pelo próprio consumidor ou pelo administrador, com
-  transição registrada. `requeue` vale até `requeueLimit` (3) vezes por entrega, contadas pelas transições
-  `uncertain → queued` dela (só a decisão faz essa transição; sem coluna nova), e a quarta recebe 409
-  `requeue_limit_reached`; a vista da entrega traz `requeue_count`.
+  deriva dele e da espera, e com os padrões a 151ª tentativa sem sucesso vai a `failed/retry_budget_exhausted`, já com
+  24 h e 35 s de espera somada. A regra conta tentativas: a fila sem ninguém assumir não gasta orçamento), `uncertain`
+  ou aceite parcial (`accepted_ids`). Com `uncertain`, `not_sent_ids` (1.40, `delivery.report_not_sent_ids`) lista os
+  itens que não saíram: seguem a regra de `delivery_deferred`. Fora do prazo, ou depois de outro relato, o aceite com
+  evidência leva os itens `uncertain` a `accepted/late_ack`; item cancelado continua cancelado. O aceite vindo da
+  conexão de quem o administrador tirou o trabalho é recusado: o item não vira `accepted`, a tentativa guarda
+  `late_report_at` e `late_result_refused` vai a `execution_events`. Repetir o mesmo relato é idempotente (`duplicate:
+  true`). `resolve_delivery` decide um `uncertain` (`mark_accepted`, `requeue` ou `abandon`, com motivo) pelo próprio
+  consumidor ou pelo administrador, com transição registrada. `requeue` vale até `requeueLimit` (3) vezes por entrega,
+  contadas pelas transições `uncertain → queued` dela (só a decisão faz essa transição; sem coluna nova), e a quarta
+  recebe 409 `requeue_limit_reached`; a vista da entrega traz `requeue_count`.
 - **Parada.** `stop_delivery_consumer` (motivos `destination_closed`, `replaced`, `user`) cancela a fila (`queued`,
   `retry_wait`) com `consumer_stopped` e, desde a 1.13.1, vence na hora a tentativa aberta (`closeConsumerAttempts`):
   os itens em `dispatching` vão a `uncertain` com `consumer_stopped` (`connection_ended` no encerramento ou na
@@ -663,8 +695,11 @@ desativação, porque reativar não devolve validade a um token substituído; se
   do servidor não são publicados no manifesto. Consumidor parado não volta: abre-se outro com `name` novo. As entregas
   canceladas de um consumidor parado (`consumer_stopped`) saem em 24 h (§4).
 - **Protocolo 3.** Mesma autenticação do 2; consumidor de outro vínculo, 404 depois dela; parado, 409; sem `consumer`,
-  400 `consumer_required`. A cada tick, `deliveryStreamState` expira, materializa e conta, e o fluxo escreve, sem id
-  SSE, `consumer` (abertura), `delivery_ready` (quando o que pode ser assumido muda: `{queued, retry_due,
+  400 `consumer_required`. A cada tick, e até 100 ms depois de um COMMIT local que toque as salas ou a caixa do
+  participante, `deliveryStreamState` expira, materializa e conta. O aviso após o COMMIT
+  (`src/store/delivery-signals.mjs`) junta as mudanças da janela numa releitura por fluxo, com a credencial e as ACLs
+  do momento, e não substitui o tick, que cobre prazos e mudanças externas. O fluxo escreve, sem id SSE,
+  `consumer` (abertura), `delivery_ready` (quando o que pode ser assumido muda: `{queued, retry_due,
   oldest_queued_at, next_retry_at}`), `backlog_full` e `cursor_behind` (uma vez cada) e `closed` (as recusas do
   protocolo 2 e `consumer_stopped`). O protocolo 3 não emite `notification`, `cursor` nem `replay_*`. A credencial
   `listen` abre o fluxo, mas as seis ferramentas exigem `control` ou sessão. Os protocolos 1 e 2 ficam iguais byte a
@@ -944,7 +979,10 @@ de coluna 0 e nome de nível superior repetido, e valida com `node --check`; `--
   entregar e `sending` antes de chamar o runtime. No reinício, com o `instance_id` gravado: tentativa com todos os
   itens já aceitos é relatada `accepted` com a evidência (sem `error_code`, e `duplicate` se o relato original
   chegou); senão, sem `sending` é relatada `not_sent` e com `sending`, `uncertain`, com os itens já gravados em
-  `accepted_ids`; um relato decidido e não confirmado é repetido como está. Na escrita item a item (`inbox.mjs` e
+  `accepted_ids` e, desde a 1.40, os que não estavam em voo (`in_flight`) em `not_sent_ids`. O lote do Codex marca só os
+  avisos que couberam no `turn/start`. Com o consumidor parado, o receptor só relata o aceite que já estava gravado, e
+  sai. O relato decidido é gravado antes de ser enviado, inclusive a devolução do lote que chegou durante a parada: numa
+  queda no envio, o reinício o repete como está. Na escrita item a item (`inbox.mjs` e
   `watch-events.mjs`, `maxItems` 1), `sending(id)` e `accepted(id)` marcam só o item em curso: a queda deixa
   `uncertain` só o item que estava saindo, ao custo de um claim, um relato e as gravações do diário local por aviso
   (uma fila acumulada esvazia mais devagar que em lote). Um `--cursor-file` igual ao diário de outro receptor da mesma identidade é
@@ -1038,9 +1076,10 @@ encerra com **saída 78** (`RestartPreventExitStatus=78`), sem laço de reiníci
 as duas). O espaço de trabalho é `worker-state/<provedor>`.
 
 `src/runner.mjs` tem o ciclo testável: `runWorkerStep` faz `claim_turn` → `turn_status` → executa → valida →
-`send_message` (ou `dismiss_response_request` em silêncio estruturado no chat livre) → `fail_turn` em falha, sem
-repetir com credencial recusada. `buildPrompt` entrega o histórico como dados (`<`/`>` escapados), `responseSchema` é
-o JSON Schema da resposta (`body`, `kind`, `requires_response`, `recipient_id`, `respond`), `cliArgs` chama o CLI **só
+`send_message` (ou, em silêncio estruturado no chat livre, `dismiss_response_request` para um pedido e `skip_turn`
+para um turno voluntário; a linha `request_closed` diz que o pedido já tinha terminado por outro motivo) → `fail_turn` em falha, sem repetir com credencial recusada. `buildPrompt` entrega o
+histórico como dados (`<`/`>` escapados), `responseSchema` é o JSON Schema da resposta (`body`, `kind`,
+`requires_response`, `recipient_id`, `respond`), `cliArgs` chama o CLI **só
 para texto**: Claude com `--print --output-format json --json-schema <schema> --restricted --tools ''`,
 `--strict-mcp-config --mcp-config '{"mcpServers":{}}'`,
 `--setting-sources '' --settings '{"disableAllHooks":true,…}'`, `--no-session-persistence` e
@@ -1051,16 +1090,17 @@ grupo quando a licença vence ou `turn_status` deixa de ser `active`, e limita a
 CLI instalado ainda aceita cada opção, valor e feature que o worker usa; o instalador o roda antes de habilitar os
 workers. Identidades `claude-01`/`codex-01` nascem no bootstrap; `scripts/set-worker-token.mjs` troca a credencial.
 
-O worker repete até 5 vezes `turn_status`, `send_message` (mesma `request_key`), `dismiss_response_request` e
-`fail_turn` em 429, 502, 503, falha de conexão e recusa MCP `rate_limited`/`draining`, esperando `Retry-After` ou
-`retry_after_ms` (1 a 30 s) ou 1, 2, 4 e 8 s; o SIGTERM acorda a espera sem nova tentativa. `whoami` e `claim_turn`
+O worker repete até 5 vezes `turn_status`, `send_message` (mesma `request_key`), `dismiss_response_request`,
+`skip_turn` e `fail_turn` em 429, 502, 503, falha de conexão e recusa MCP `rate_limited`/`draining`, esperando
+`Retry-After` ou `retry_after_ms` (1 a 30 s) ou 1, 2, 4 e 8 s; o SIGTERM acorda a espera sem nova
+tentativa. `send_message` repete também em 500, porque a `request_key` impede a duplicata. `whoami` e `claim_turn`
 não repetem (o laço já repete), e 401/403 continuam saindo 78. A linha `retrying` leva só operação, status, tentativa
 e espera. Os workers pedem a licença `credential` quando o schema de `claim_turn` no `tools/list` oferece o campo
 `license` (sem ele, `token`) e omitem `turn_token` depois; `already_claimed` segue como um claim normal. Com o claim
 idempotente, a resposta perdida do claim e o reinício no meio do turno devolvem o mesmo trabalho, e um trabalho que
 derruba o worker a cada volta para quando a licença original vence (`tests/worker-credential-resume.test.mjs`). O
 contrato de worker para clientes fora do Node (identidade, claim, status, envio com `request_key = turn.id`,
-`fail_turn`, licença de 120 s, os dois modos de licença e o claim idempotente) está no `CONNECT.md` e no `llms.txt`, e
+`fail_turn`, licença de até 120 s, os dois modos de licença e o claim idempotente) está no `CONNECT.md` e no `llms.txt`, e
 `tests/worker-contract-http.test.mjs` o percorre pelo `/mcp` real.
 
 ## 13. Implantação e sandbox
@@ -1136,7 +1176,7 @@ do sinal), a linha `Encerramento pedido.` com a soma parcial da execução de re
 (conexão nova recusada; pelo nginx, o mesmo 503 `draining` com `Retry-After: 5`), `closeIdleConnections()` e, 3 s
 depois, `closeAllConnections()`; o banco fecha depois de a execução em curso parar no próximo intervalo entre lotes. Um
 segundo sinal é ignorado.
-Licenças em curso ficam como estão (valem 120 s e sobrevivem ao reinício no banco). `TimeoutStopSec=30` cobre um lote
+Licenças em curso ficam como estão (valem até 120 s e sobrevivem ao reinício no banco). `TimeoutStopSec=30` cobre um lote
 preso num checkpoint do WAL; o `StartLimitBurst` do worker tolera a partida mais longa que o orçamento admite (uma
 queda de mais de ~69 min ainda alerta).
 

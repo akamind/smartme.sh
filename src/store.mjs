@@ -26,6 +26,7 @@ import { AuditMethods } from './store/audit.mjs';
 import { RetentionMethods } from './store/retention.mjs';
 import { InboxMethods } from './store/inbox.mjs';
 import { HttpReadMethods } from './store/http-reads.mjs';
+import { createDeliverySignals } from './store/delivery-signals.mjs';
 import { DeliveryMethods } from './store/deliveries.mjs';
 import { ExecutionMethods } from './store/executions.mjs';
 import { PresenceMethods } from './store/presence.mjs';
@@ -64,6 +65,7 @@ export class Store {
     this.eventRetentionDays = integer(eventRetentionDays, 30, 1, 3650, msg('store.facade.eventRetentionLabel'));
     this.db = openDatabase(file);
     this.statements = createStatementCache(this.db);
+    this.deliverySignals = createDeliverySignals(this);
     try {
       // Recusa esquema futuro antes de qualquer escrita, inclusive do modo WAL.
       this.assertKnownSchema();
@@ -87,6 +89,7 @@ export class Store {
     // 1.19: quem reage depois do encerramento (fluxo SSE que fecha no desligamento) confere a marca antes de
     // gravar (src/http/agent-streams.mjs).
     this.closed = true;
+    this.deliverySignals.close();
     this.statements.close();
     this.db.close();
   }
@@ -115,8 +118,10 @@ export class Store {
         started = performance.now();
       this.db.exec('COMMIT');
       this.metrics.commit(performance.now() - started);
+      this.deliverySignals.commit();
       return out;
     } catch (error) {
+      this.deliverySignals.rollback();
       // Erros como SQLITE_FULL já desfazem a transação no próprio SQLite: o ROLLBACK sem transação
       // aberta lançaria "no transaction is active" e esconderia o erro original.
       if (this.db.isTransaction) this.db.exec('ROLLBACK');
@@ -125,6 +130,7 @@ export class Store {
   }
   event(room, type) {
     this.run('INSERT INTO events(room_id,type,created_at) VALUES(?,?,?)', room, type, this.clock());
+    this.deliverySignals.room(room, type);
   }
   principal(id) {
     return this.get('SELECT * FROM principals WHERE id=?', id);

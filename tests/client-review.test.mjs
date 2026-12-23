@@ -341,9 +341,14 @@ test(
       result.turns.map(meta => meta.key),
       keys,
     );
-    const { key: _first, ...firstMeta } = result.turns[0],
-      { key: _second, ...secondMeta } = result.turns[1];
-    assert.deepEqual(secondMeta, firstMeta, 'o mesmo turno, só a chave muda');
+    assert.deepEqual(
+      result.turns.map(meta => meta.dispatch_seq),
+      [result.seqBefore, result.seqAfter].map(String),
+      'o aviso do turno leva o despacho (1.40)',
+    );
+    const { key: _first, dispatch_seq: _firstSeq, ...firstMeta } = result.turns[0],
+      { key: _second, dispatch_seq: _secondSeq, ...secondMeta } = result.turns[1];
+    assert.deepEqual(secondMeta, firstMeta, 'o mesmo turno, só a chave e o despacho mudam');
     assert.deepEqual(
       result.deliveries,
       keys.map(key => ({ event_key: key, state: 'accepted' })),

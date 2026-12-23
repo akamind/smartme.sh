@@ -506,7 +506,7 @@ test('watch-inbox --once: grava uma referência e devolve o resto à fila sem ga
   ).id;
   smartme.queue(mention(71), consumerId);
   smartme.queue(mention(72), consumerId);
-  smartme.ready();
+  smartme.ready(consumerId);
   const result = await runPromise;
   assert.equal(result.code, 0);
   assert.equal(result.inbox.length, 1);

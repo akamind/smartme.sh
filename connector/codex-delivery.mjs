@@ -1,5 +1,5 @@
 import { fail } from './core.mjs';
-import { ledgerNotice } from './notices.mjs';
+import { confirmedRoomReply, ledgerNotice, noticeOnRoute, readableOutcome, sameDispatch } from './notices.mjs';
 import { msg } from './i18n.mjs';
 
 // Revalidação e conteúdo de cada aviso que codexDelivery (codex.mjs) entrega à conversa Codex.
@@ -97,9 +97,18 @@ export async function roomDeliverySnapshot(receiver, delivery) {
     )
       return null;
   }
+  if (
+    meta.event === 'request_outcome' &&
+    !(await readableOutcome(meta, room, principalId, delivery.roomIdentity?.connection, getResponseRequests))
+  )
+    return null;
   // A rota/credencial pode mudar enquanto get_room ou a consulta aguardam.
   delivery.roomIdentity = await freshIdentity();
   if (delivery.roomIdentity === null) return null;
+  delivery.confirmedReply =
+    room?.state !== 'paused' &&
+    !noticeOnRoute(delivery.roomIdentity?.connection, meta) &&
+    (await confirmedRoomReply(meta, room, receiver.getActivity));
   return room;
 }
 
@@ -173,6 +182,11 @@ export function deliveryEligible(receiver, delivery, room) {
   const { principalId, now } = receiver,
     { meta, messageId, responseRequest, roomIdentity } = delivery;
   if (delivery.privateEvent) return !!room;
+  if (meta.event === 'request_outcome') {
+    if (room?.state === 'paused') fail(msg('connector.codexDelivery.paused'), { code: 'delivery_deferred' });
+    const connection = roomIdentity?.connection;
+    return !!room && (!connection || !!connection.rooms?.some(scope => scope.room_id === meta.room_id));
+  }
   if (!['active', 'waiting', 'paused'].includes(room?.state)) return false;
   if (room.deadline != null && (!Number.isSafeInteger(room.deadline) || room.deadline <= now())) return false;
   if (principalId && !room.participants?.some(p => p.id === principalId && p.enabled && p.role === 'speaker'))
@@ -182,17 +196,7 @@ export function deliveryEligible(receiver, delivery, room) {
       !current || (item?.target_connection_id === current.id && item?.target_generation === current.generation);
   if (current) {
     if (!current.rooms?.some(scope => scope.room_id === meta.room_id && scope.role === 'speaker')) return false;
-    if (
-      ['mention', 'room_activity'].includes(meta.event) &&
-      !current.routing?.some(
-        route =>
-          route.room_id === meta.room_id &&
-          route.is_selected === true &&
-          route.target_connection_id === current.id &&
-          route.target_generation === current.generation,
-      )
-    )
-      return false;
+    if (room.state !== 'paused' && !noticeOnRoute(current, meta) && !delivery.confirmedReply) return false;
   }
   if (
     meta.event === 'response_requested' &&
@@ -201,6 +205,7 @@ export function deliveryEligible(receiver, delivery, room) {
       responseRequest.room_id !== meta.room_id ||
       responseRequest.message_id !== messageId ||
       responseRequest.recipient_id !== principalId ||
+      (meta.dispatch_seq && responseRequest.dispatch_seq !== Number(meta.dispatch_seq)) ||
       !sameTarget(responseRequest) ||
       responseRequest.state !== 'pending' ||
       (responseRequest.execution_state !== 'pending' &&
@@ -217,6 +222,7 @@ export function deliveryEligible(receiver, delivery, room) {
     meta.event === 'turn' &&
     (room.current_turn?.id !== meta.turn_id ||
       !sameTarget(room.current_turn) ||
+      !sameDispatch(meta, room.current_turn) ||
       (room.current_turn?.state !== 'pending' &&
         !(room.state === 'paused' && room.current_turn?.state === 'interrupted')) ||
       (principalId && room.current_turn.agent_id !== principalId))
@@ -225,9 +231,7 @@ export function deliveryEligible(receiver, delivery, room) {
   // Pausa preserva a chamada. Lançar mantém o evento fora de seen/cursor;
   // uma retomada autorizada poderá entregar a mesma pendência novamente.
   if (room.state === 'paused') fail(msg('connector.codexDelivery.paused'), { code: 'delivery_deferred' });
-  // O desfecho de um pedido é informativo: não depende de poder escrever agora.
-  if (meta.event !== 'request_outcome' && isCodexFreeRoom(room) && room.permissions.can_send_message !== true)
-    return false;
+  if (isCodexFreeRoom(room) && room.permissions.can_send_message !== true) return false;
   return true;
 }
 
@@ -311,16 +315,18 @@ function roomMessageContent({ meta, messageId, responseRequest }, room, eventId,
         recipient_id: responseRequest.recipient_id,
         state: responseRequest.state,
         execution_state: responseRequest.execution_state,
+        ...(meta.dispatch_seq ? { dispatch_seq: Number(meta.dispatch_seq) } : {}),
+        ...(Number.isSafeInteger(responseRequest.respond_by) ? { respond_by: responseRequest.respond_by } : {}),
       };
     }
+    const notices = {
+      response_requested: msg('connector.codexDelivery.freeResponseRequested'),
+      consultation_result: msg('connector.codexDelivery.freeConsultation'),
+      mention: msg('connector.codexDelivery.freeMention'),
+    };
     noticeContent = String(
       msg('connector.codexDelivery.freeNotice', {
-        notice:
-          meta.event === 'response_requested'
-            ? msg('connector.codexDelivery.freeResponseRequested')
-            : meta.event === 'mention'
-              ? msg('connector.codexDelivery.freeMention')
-              : msg('connector.codexDelivery.freeActivity'),
+        notice: notices[meta.event] ?? msg('connector.codexDelivery.freeActivity'),
       }),
     );
     const free = msg('connector.codexDelivery.freeInstructions');

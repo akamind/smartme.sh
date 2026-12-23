@@ -141,6 +141,8 @@ test('contratos das ferramentas novas congelados: campos, rótulos, limites, lis
       error_code:
         'choice runtime_unavailable|runtime_rejected|transport_error|timeout|write_failed|delivery_deferred|inapplicable|other / Código de erro da tentativa inválido.',
       accepted_ids: 'list 50 [text - 1-80 uuid]',
+      // 1.40: num envio incerto, os itens que com certeza não saíram.
+      not_sent_ids: 'list 50 [text - 1-80 uuid]',
       // 1.27: claim seguinte no relato, com os limites do claim_deliveries.
       claim_next: {
         lease_ms: 'int Prazo da tentativa 10000-600000',

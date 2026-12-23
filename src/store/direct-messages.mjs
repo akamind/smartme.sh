@@ -135,5 +135,6 @@ export class DirectMessageMethods {
       invitationId,
       this.clock(),
     );
+    this.deliverySignals.notify(principalId);
   }
 }

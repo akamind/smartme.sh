@@ -112,6 +112,17 @@ CREATE TABLE IF NOT EXISTS join_invites(
   used_at INTEGER,
   join_request_id TEXT,
   revoked_at INTEGER);
+-- 1.40: a quem foi dirigida a resposta (reply_to) a uma mensagem de identidade permanente, decidido
+-- quando ela é escrita. connection_id nulo: ninguém podia receber, ou a conexão foi encerrada sem ter
+-- recebido, e fica com a primeira que puder (a autora que volta à sala ou a rota que vier). to_author: a
+-- conexão autora podia receber na publicação, ou voltou antes de haver destino. Sem linha: resposta gravada
+-- por versão anterior.
+CREATE TABLE IF NOT EXISTS reply_targets (
+  message_id INTEGER PRIMARY KEY REFERENCES messages(id),
+  connection_id TEXT REFERENCES principal_connections(id),
+  connection_generation INTEGER,
+  to_author INTEGER NOT NULL CHECK(to_author IN (0,1)),
+  CHECK((connection_id IS NULL) = (connection_generation IS NULL)));
 -- 1.21: entregas por mensagem, para o autor ver a quem a mensagem foi entregue (delivered_to).
 CREATE INDEX IF NOT EXISTS deliveries_message ON deliveries(message_id) WHERE message_id IS NOT NULL;
 -- 1.34: só as entregas abertas, para a linha horária contá-las sem varrer as terminais.

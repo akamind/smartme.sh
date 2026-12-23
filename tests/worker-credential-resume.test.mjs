@@ -181,8 +181,10 @@ process.stdin.on('end', () => {
 function assertCredentialCalls(f) {
   assert(f.claims().length > 0);
   for (const claim of f.claims()) assert.deepEqual(claim.args, { license: 'credential' });
-  for (const call of f.attempts.filter(a => ['turn_status', 'send_message', 'fail_turn'].includes(a.name)))
+  for (const call of f.attempts.filter(a => ['turn_status', 'send_message', 'fail_turn'].includes(a.name))) {
     assert.equal(Object.hasOwn(call.args, 'turn_token'), false, call.name);
+    assert.equal(call.args.expected_dispatch_seq, f.request().dispatch_seq, call.name);
+  }
 }
 
 test('claimLicense: credential só quando o schema de claim_turn oferece o campo', async t => {
@@ -245,6 +247,7 @@ test('runWorkerStep com licença credential: claim com license, envios sem turn_
       identity: agent,
       workspace: '/x',
       license: 'credential',
+      dispatchGuard: true,
     });
   const reply = { body: 'Resposta', kind: 'message', requires_response: false, recipient_id: null, respond: true };
   const published = ask('a');
@@ -261,7 +264,10 @@ test('runWorkerStep com licença credential: claim com license, envios sem turn_
   assert.equal(store.get('SELECT execution_state FROM response_requests WHERE id=?', failed).execution_state, 'failed');
   for (const { name, args } of calls) {
     if (name === 'claim_turn') assert.deepEqual(args, { license: 'credential' });
-    else assert.equal(Object.hasOwn(args, 'turn_token'), false, name);
+    else {
+      assert.equal(Object.hasOwn(args, 'turn_token'), false, name);
+      assert.equal(args.expected_dispatch_seq, 1, name);
+    }
   }
   assert.deepEqual([...new Set(calls.map(c => c.name))].sort(), [
     'claim_turn',

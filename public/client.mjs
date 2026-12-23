@@ -1272,6 +1272,10 @@ const connectorMessages = Object.freeze({
     en: 'there is a reply request addressed to you. A request does not oblige a reply.',
     'pt-BR': 'há um pedido de resposta destinado a você. Um pedido não obriga resposta.',
   },
+  'connector.codexDelivery.freeConsultation': {
+    en: 'an answer to your consultation arrived. Use the information in the original task and do not thank automatically.',
+    'pt-BR': 'chegou uma resposta à sua consulta. Use a informação na tarefa original e não agradeça automaticamente.',
+  },
   'connector.codexDelivery.freeMention': {
     en: 'you were mentioned in the conversation.',
     'pt-BR': 'você foi mencionado na conversa.',
@@ -3017,6 +3021,8 @@ export async function uploadFile(state, input, { request, fetchFn = fetch, signa
       sha256,
       description,
       version,
+      ...(input.media_type !== undefined ? { media_type: input.media_type } : {}),
+      ...(input.replaces_file_id !== undefined ? { replaces_file_id: input.replaces_file_id } : {}),
       request_key: requestKey,
     });
     let upload = checkedUpload(begun.upload, expected);
@@ -3079,7 +3085,9 @@ export async function uploadFile(state, input, { request, fetchFn = fetch, signa
       'reply_to',
       'recipient_id',
       'turn_id',
+      'expected_dispatch_seq',
       'turn_token',
+      'respond_within_seconds',
     ])
       if (input[field] !== undefined) publication[field] = input[field];
     let published;
@@ -3247,7 +3255,9 @@ function journalReportValid(report, attempt) {
         (typeof report.receipt === 'string' && /^[A-Za-z0-9._:-]{1,200}$/.test(report.receipt))) &&
       (report.error_code === undefined || /^[a-z_]{1,40}$/.test(report.error_code)) &&
       (report.accepted_ids === undefined ||
-        (Array.isArray(report.accepted_ids) && report.accepted_ids.every(id => attempt.items.includes(id)))))
+        (Array.isArray(report.accepted_ids) && report.accepted_ids.every(id => attempt.items.includes(id)))) &&
+      (report.not_sent_ids === undefined ||
+        (Array.isArray(report.not_sent_ids) && report.not_sent_ids.every(id => attempt.items.includes(id)))))
   );
 }
 function journalAttemptValid(attempt) {
@@ -3265,6 +3275,8 @@ function journalAttemptValid(attempt) {
       journalEvidence.includes(attempt.evidence) &&
       Array.isArray(attempt.accepted) &&
       attempt.accepted.every(id => attempt.items.includes(id)) &&
+      (attempt.in_flight === undefined ||
+        (Array.isArray(attempt.in_flight) && attempt.in_flight.every(id => attempt.items.includes(id)))) &&
       journalReportValid(attempt.report, attempt))
   );
 }
@@ -5110,7 +5122,9 @@ export function activityNotice(input) {
     meta.outcome_id = outcomeId;
     meta.outcome = input.outcome;
   }
-  for (const field of ['message_id', 'in_reply_to', ...(privateEvent ? ['event_id'] : [])])
+  const requestFields =
+    { response_requested: ['dispatch_seq', 'respond_by'], turn: ['dispatch_seq'] }[input.event] ?? [];
+  for (const field of ['message_id', 'in_reply_to', ...requestFields, ...(privateEvent ? ['event_id'] : [])])
     if (input[field] !== undefined && input[field] !== null) {
       const value = input[field],
         number =
@@ -5148,8 +5162,10 @@ const requestOutcomes = [
   'reopened',
 ];
 // Item do diário de entregas (claim_deliveries) como aviso no formato do protocolo 2: o pedido de
-// resposta volta à chave response:<id> (o dispatch_seq fica no diário), o destinatário do pedido é a
-// própria identidade e o evento privado leva o id da trilha. Só identificadores, nunca corpo.
+// resposta mantém a chave response:<id> e leva dispatch_seq à parte, o destinatário do pedido é a
+// própria identidade e o evento privado leva o id da trilha. A chave do turno no diário também termina no
+// despacho (turn:<id>:<dispatch_seq>); a do protocolo 2 termina na contagem de turnos e não passa por
+// aqui. Só identificadores, nunca corpo.
 function ledgerNotice(item, identity) {
   const input = {
     key: item.event === 'response_requested' ? 'response:' + item.response_request_id : item.event_key,
@@ -5166,7 +5182,14 @@ function ledgerNotice(item, identity) {
     'outcome',
   ])
     if (item[field] !== undefined && item[field] !== null) input[field] = item[field];
-  if (item.event === 'response_requested') input.recipient_id = identity?.id;
+  if (item.event === 'response_requested') {
+    input.recipient_id = identity?.id;
+    const prefix = input.key + ':';
+    if (item.event_key?.startsWith(prefix)) input.dispatch_seq = item.event_key.slice(prefix.length);
+    input.respond_by = item.respond_by;
+  }
+  if (item.event === 'turn' && item.event_key?.startsWith('turn:' + item.turn_id + ':'))
+    input.dispatch_seq = item.event_key.slice(('turn:' + item.turn_id + ':').length);
   if (item.private_event_id !== undefined) input.event_id = item.private_event_id;
   return activityNotice(input);
 }
@@ -5234,6 +5257,66 @@ function invitationRefusal(listed, reference, identity, now) {
     return 'invitation_unresolved';
 }
 
+// A rota atual decide os avisos espontâneos. A resposta simples dirigida à conexão
+// autora pode chegar mesmo depois de mudar a rota. Só list_activity confirma o vínculo
+// e a geração originais. reply_to no histórico, sozinho, pode ser resposta a terceiro.
+function noticeOnRoute(connection, meta) {
+  return (
+    !connection ||
+    !['mention', 'room_activity'].includes(meta.event) ||
+    connection.routing?.some(
+      route =>
+        route.room_id === meta.room_id &&
+        route.is_selected === true &&
+        route.target_connection_id === connection.id &&
+        route.target_generation === connection.generation,
+    )
+  );
+}
+async function confirmedRoomReply(meta, room, getActivity) {
+  if (meta.event !== 'mention' || typeof getActivity !== 'function') return false;
+  const id = Number(meta.message_id),
+    source = room?.messages?.find(message => message.id === id)?.reply_to;
+  if (!Number.isSafeInteger(source) || source < 1) return false;
+  const page = await getActivity({ after_id: id - 1 });
+  return !!page?.notifications?.some(
+    item => item.id === id && item.event === 'mention' && item.room_id === meta.room_id && item.in_reply_to === source,
+  );
+}
+
+// O desfecho é para quem fez o pedido. O get_room comprova que a leitura continua
+// autorizada, mesmo após o encerramento ou a troca para observador. A consulta
+// específica de autoria também funciona se a mensagem já saiu da página de histórico.
+async function readableOutcome(meta, room, principalId, connection, getResponseRequests) {
+  if (
+    !principalId ||
+    room?.id !== meta.room_id ||
+    typeof getResponseRequests !== 'function' ||
+    !['active', 'waiting', 'closed', 'archived', 'paused'].includes(room.state) ||
+    !room.participants?.some(
+      member => member.id === principalId && member.enabled && ['speaker', 'observer'].includes(member.role),
+    ) ||
+    (connection && !connection.rooms?.some(scope => scope.room_id === meta.room_id))
+  )
+    return false;
+  const messageId = Number(meta.message_id);
+  const requests = await getResponseRequests({
+    authored: true,
+    room_id: meta.room_id,
+    message_id: messageId,
+    response_request_id: meta.response_request_id,
+  });
+  return !!requests?.response_requests?.some(
+    request =>
+      request.id === meta.response_request_id && request.message_id === messageId && request.room_id === meta.room_id,
+  );
+}
+
+// O turno mostrado pela sala é o do aviso? Depois de pausa e retomada, o mesmo turno volta com
+// dispatch_seq maior, e o aviso anterior não vale mais. Servidor anterior à 1.40 não mostra o despacho.
+const sameDispatch = (meta, turn) =>
+  !meta.dispatch_seq || turn?.dispatch_seq === undefined || turn.dispatch_seq === Number(meta.dispatch_seq);
+
 // Valida referências antes da captura local. Não entrega, responde ou assume execução.
 export async function prepareExternalDelivery(
   state,
@@ -5272,20 +5355,6 @@ export async function prepareExternalDelivery(
   } else {
     if (reference.event === 'response_requested' && reference.recipient_id !== identity.id)
       return refused('another_recipient');
-    // Pedidos já atribuídos continuam na conexão original após mudar a rota.
-    // Avisos espontâneos seguem a seleção atual, sem inferi-la pelo transporte.
-    if (
-      connection &&
-      ['mention', 'room_activity'].includes(reference.event) &&
-      !connection.routing?.some(
-        route =>
-          route.room_id === reference.room_id &&
-          route.is_selected === true &&
-          route.target_connection_id === connection.id &&
-          route.target_generation === connection.generation,
-      )
-    )
-      return refused('not_selected_route');
     if (reference.event === 'consultation_result') {
       // list_replies autentica a autoria da pergunta e sua conexão/geração.
       // Mudar a rota futura não transfere o resultado de uma consulta anterior.
@@ -5307,12 +5376,21 @@ export async function prepareExternalDelivery(
       if (!room.messages?.some(message => message.id === messageId))
         room = await tool('get_room', { room_id: reference.room_id, after_id: messageId - 1 });
     }
-    if (
+    const outcome = reference.event === 'request_outcome';
+    if (outcome) {
+      if (
+        !(await readableOutcome(reference, room, identity.id, connection, args => tool('list_response_requests', args)))
+      )
+        return refused('room_unavailable');
+    } else if (
       !['active', 'waiting', 'paused'].includes(room?.state) ||
       (room.deadline != null && (!Number.isSafeInteger(room.deadline) || room.deadline <= now()))
     )
       return refused('room_unavailable');
-    if (!room.participants?.some(member => member.id === identity.id && member.enabled && member.role === 'speaker'))
+    if (
+      !outcome &&
+      !room.participants?.some(member => member.id === identity.id && member.enabled && member.role === 'speaker')
+    )
       return refused('not_speaker');
     const paused = () => fail(msg('connector.notice.paused'), { code: 'delivery_deferred' });
     const sameTarget = item =>
@@ -5324,6 +5402,7 @@ export async function prepareExternalDelivery(
         room.current_turn?.id !== reference.turn_id ||
         room.current_turn.agent_id !== identity.id ||
         !sameTarget(room.current_turn) ||
+        !sameDispatch(reference, room.current_turn) ||
         (room.current_turn.state !== 'pending' &&
           !(room.state === 'paused' && room.current_turn.state === 'interrupted'))
       )
@@ -5340,6 +5419,7 @@ export async function prepareExternalDelivery(
         pending.room_id !== reference.room_id ||
         pending.message_id !== messageId ||
         pending.recipient_id !== identity.id ||
+        (reference.dispatch_seq && pending.dispatch_seq !== Number(reference.dispatch_seq)) ||
         !sameTarget(pending) ||
         pending.state !== 'pending' ||
         (pending.execution_state !== 'pending' &&
@@ -5349,18 +5429,31 @@ export async function prepareExternalDelivery(
     }
     const latest = room.turn_request?.after_message_id ?? room.messages?.at(-1)?.id;
     if (reference.event === 'room_activity' && latest !== messageId) return refused('superseded_activity');
-    if (messageId && !room.messages?.some(message => message.id === messageId)) return refused('message_unavailable');
     if (room.state === 'paused') paused();
-    if (room.permissions?.free_sending === true && room.permissions.can_send_message !== true)
+    if (
+      !noticeOnRoute(connection, reference) &&
+      !(await confirmedRoomReply(reference, room, args => tool('list_activity', args)))
+    )
+      return refused('not_selected_route');
+    // after_id=0 pede a página mais recente, não o começo: a primeira mensagem da base pode não vir nela.
+    if (!outcome && messageId > 1 && !room.messages?.some(message => message.id === messageId))
+      return refused('message_unavailable');
+    if (!outcome && room.permissions?.free_sending === true && room.permissions.can_send_message !== true)
       return refused('cannot_send');
   }
+  // Leitores do protocolo 2 preservam a chave anterior. No diário, cada despacho
+  // retomado é trabalho novo, ainda que o primeiro arquivo continue na inbox. A chave do turno já o traz.
+  const key =
+    reference.event === 'response_requested' && reference.dispatch_seq
+      ? reference.key + ':' + reference.dispatch_seq
+      : reference.key;
   return {
     eligible: true,
     principal_id: identity.id,
     ...(connection ? { connection_id: connection.id, generation: connection.generation } : {}),
     reference,
     delivery_id: createHashForNotice(
-      JSON.stringify([identity.id, connection?.id ?? 'legacy', connection?.generation ?? 0, 'inbox', reference.key]),
+      JSON.stringify([identity.id, connection?.id ?? 'legacy', connection?.generation ?? 0, 'inbox', key]),
     ),
   };
 }
@@ -6375,10 +6468,26 @@ function ledgerFrame(event, data, consumerId) {
     ? { track: 'private', private_after_id: data.private_after_id, max_pruned_id: data.max_pruned_id }
     : null;
 }
+// Código de uma recusa HTTP em JSON (até 4 KiB), ou null.
+async function refusalCode(res) {
+  const chunks = [];
+  let size = 0;
+  try {
+    for await (const chunk of res.body) {
+      size += chunk.length;
+      if (size > 4096) return null;
+      chunks.push(chunk);
+    }
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'))?.code ?? null;
+  } catch {
+    return null;
+  }
+}
 // Uma conexão do SSE protocolo 3 do consumidor: `consumer` e `delivery_ready` chamam onWork();
 // backlog_full e cursor_behind viram log. Retorna 'ended' quando o fluxo termina (inclusive depois
-// do quadro `closed`, tratado por `closing`) e 'unsupported' quando o servidor recusa o protocolo
-// ou não reconhece o consumidor (400 ou 404). Credencial recusada lança com o status.
+// do quadro `closed`, tratado por `closing`), 'unsupported' quando o servidor recusa o protocolo
+// ou não reconhece o consumidor (400 ou 404) e 'consumer_stopped' quando ele foi parado com o fluxo
+// caído (409 com esse código: definitivo). Credencial recusada lança com o status.
 async function ledgerStreamOnce(state, { consumerId, fetchFn, signal, report, closing, onWork, provider }) {
   const res = await fetchFn(
     checkOrigin(state.url) + '/api/agent/events?protocol=3&consumer=' + encodeURIComponent(consumerId),
@@ -6393,6 +6502,7 @@ async function ledgerStreamOnce(state, { consumerId, fetchFn, signal, report, cl
     await discard();
     return 'unsupported';
   }
+  if (res.status === 409 && (await refusalCode(res)) === 'consumer_stopped') return 'consumer_stopped';
   if (!res.ok || !res.headers.get('content-type')?.startsWith('text/event-stream')) {
     await discard();
     fail(msg('connector.sse.deliveriesUnavailable'));
@@ -6493,6 +6603,8 @@ function eventReference(meta, extra = {}) {
     'turn_id',
     'in_reply_to',
     'response_request_id',
+    'dispatch_seq',
+    'respond_by',
     'recipient_id',
     'peer_id',
     'invitation_id',
@@ -6711,8 +6823,9 @@ const ledgerBackoff = failures => Math.min(60000, 2000 * 2 ** Math.min(Math.max(
 async function ledgerAnnounced(state, options = {}) {
   return (await ledgerManifest(state, options)).announced;
 }
-// O manifesto inteiro do diário: announced como em ledgerAnnounced e claimNext quando o servidor aceita
-// claim_next no relato (1.27, delivery.report_claim_next): relato e claim seguinte numa só chamada.
+// O manifesto inteiro do diário: announced como em ledgerAnnounced, claimNext quando o servidor aceita
+// claim_next no relato (1.27, delivery.report_claim_next): relato e claim seguinte numa só chamada; e
+// notSentIds quando aceita not_sent_ids (1.40, delivery.report_not_sent_ids).
 async function ledgerManifest(state, { request = requestJson, signal } = {}) {
   let manifest;
   try {
@@ -6730,6 +6843,7 @@ async function ledgerManifest(state, { request = requestJson, signal } = {}) {
       Array.isArray(notifications.protocol_versions) &&
       notifications.protocol_versions.includes(3),
     claimNext: manifest.delivery?.report_claim_next === true,
+    notSentIds: manifest.delivery?.report_not_sent_ids === true,
   };
 }
 
@@ -6822,12 +6936,20 @@ async function reportAttempt(ctx, args) {
   ctx.journal.save();
   return out;
 }
+// Num envio incerto, os itens que com certeza não saíram: nem aceitos nem em voo. Sem registro do que
+// estava em voo (diário de conector anterior à 1.40, entrega que não o marcou), nenhum é certo.
+function unsentIds(ctx, { items, in_flight: inFlight }, accepted) {
+  if (!ctx.notSentIds || !inFlight?.length) return {};
+  const ids = items.filter(id => !accepted.includes(id) && !inFlight.includes(id));
+  return ids.length ? { not_sent_ids: ids } : {};
+}
 // Tentativa que ficou aberta no diário local (queda ou relato que falhou). Com o relato já decidido,
 // repete-o. Com todos os itens aceitos (queda entre o último aceite e o relato), relata accepted
 // com a evidência, como a entrega teria relatado: sem error_code, e duplicate se o relato original
 // chegou. Nos demais casos, claimed vira not_sent e sending (algum item em voo) vira uncertain, com os
-// aceitos item a item. O not_sent do reinício leva error_code other, que gasta a tentativa: um item
-// que derruba o receptor antes de sair não volta à fila para sempre (termina failed).
+// aceitos item a item e, se o servidor os aceita, os que não estavam em voo em not_sent_ids. O not_sent do
+// reinício leva error_code other, que gasta a tentativa: um item que derruba o receptor antes de sair não
+// volta à fila para sempre (termina failed).
 // 1.27: o relato perdido levava claim_next nesta mesma sessão (ctx.lostClaimNext): a repetição o leva de
 // novo, o servidor devolve a tentativa que já tinha assumido (next.attempt.resumed) e ela segue para o
 // despacho em vez de ficar órfã até o prazo. Devolve esse next, ou null.
@@ -6844,6 +6966,7 @@ async function settleJournalAttempt(ctx) {
         outcome: sent ? 'uncertain' : 'not_sent',
         ...(sent ? {} : { error_code: 'other' }),
         ...(accepted.length ? { accepted_ids: accepted, evidence: attempt.evidence } : {}),
+        ...(sent ? unsentIds(ctx, attempt, accepted) : {}),
       };
   const out = await reportAttempt(ctx, {
     attempt_id: attempt.id,
@@ -6882,8 +7005,9 @@ function checkedItems(attempt, consumerId) {
 }
 // Resultado da entrega → relato. `accepted`: IDs aceitos pelo destino; `rest`: not_sent ou uncertain
 // para os demais, com `error_code`; `receipt`: recibo opaco do destino (padrão fechado, ou omitido).
-function reportOutcome(ctx, items, result) {
-  const all = items.map(item => item.delivery_id),
+// Incerto é só o que estava em voo.
+function reportOutcome(ctx, record, result) {
+  const all = record.items,
     accepted = all.filter(id => result.accepted.includes(id)),
     receipt = typeof result.receipt === 'string' && /^[A-Za-z0-9._:-]{1,200}$/.test(result.receipt);
   const base = receipt ? { receipt: result.receipt } : {};
@@ -6893,6 +7017,7 @@ function reportOutcome(ctx, items, result) {
     outcome: result.rest === 'uncertain' ? 'uncertain' : 'not_sent',
     ...(ledgerErrorCodes.includes(result.error_code) ? { error_code: result.error_code } : {}),
     ...(accepted.length ? { accepted_ids: accepted, evidence: ctx.options.evidence } : {}),
+    ...(result.rest === 'uncertain' ? unsentIds(ctx, record, accepted) : {}),
   };
 }
 // Resultado para uma exceção da entrega. Antes do envio, falha de transporte, credencial ou parada do
@@ -6905,34 +7030,43 @@ function failedResult(error, { sending, aborted }) {
   return { accepted: [], rest: 'not_sent', error_code: ledgerErrorCodes.includes(error?.code) ? error.code : 'other' };
 }
 // O que a entrega recebe além dos itens: a tentativa, a identidade, o sinal e os marcos do diário
-// local. sending() põe a tentativa inteira em voo até o relato (lote ao runtime). Na escrita item a
-// item, sending(id) põe só aquele item em voo e accepted(id) o tira: a fase do diário é sending só
-// enquanto algum item está de fato indo para a saída, e uma queda entre dois itens relata not_sent
-// para os que nunca saíram. id fora da tentativa conta como a tentativa inteira.
+// local. sending() põe a tentativa inteira em voo até o relato; sending([ids]), só os que entraram no
+// lote. Na escrita item a item, sending(id) põe só aquele item em voo e accepted(id) o tira: a fase do
+// diário é sending só enquanto algum item está de fato indo para a saída, e uma queda entre dois itens
+// relata not_sent para os que nunca saíram. id fora da tentativa conta como a tentativa inteira.
 function deliveryHandle(ctx, attempt, record) {
-  const inFlight = new Set();
-  let whole = false;
-  const phase = () => (whole || inFlight.size ? 'sending' : 'claimed');
+  const save = inFlight => {
+    record.in_flight = inFlight;
+    record.phase = inFlight.length ? 'sending' : 'claimed';
+    ctx.journal.save();
+  };
   return {
     attempt,
     identity: ctx.identity,
     signal: ctx.signal,
-    sending(id) {
-      if (id === undefined || !record.items.includes(id)) whole = true;
-      else if (!record.accepted.includes(id)) inFlight.add(id);
-      if (record.phase === phase()) return;
-      record.phase = phase();
-      ctx.journal.save();
+    sending(target) {
+      const asked = target === undefined ? record.items : [target].flat(),
+        ids = asked.every(id => record.items.includes(id)) ? asked : record.items,
+        added = ids.filter(id => !record.accepted.includes(id) && !record.in_flight.includes(id));
+      if (added.length) save([...record.in_flight, ...added]);
     },
     accepted(id) {
       if (!record.items.includes(id) || record.accepted.includes(id)) return;
       record.accepted.push(id);
-      inFlight.delete(id);
-      record.phase = phase();
-      ctx.journal.save();
+      save(record.in_flight.filter(other => other !== id));
     },
   };
 }
+// Registro da tentativa no diário local, como ela chega do servidor: assumida e ainda sem envio.
+const attemptRecord = (ctx, attempt, items) => ({
+  id: attempt.id,
+  instance_id: ctx.instanceId,
+  items: items.map(item => item.delivery_id),
+  phase: 'claimed',
+  evidence: ctx.options.evidence,
+  accepted: [],
+  in_flight: [],
+});
 // Uma tentativa: diário local (claimed; sending antes do runtime), entrega, relato decidido gravado e
 // enviado. Exceção fatal ou de credencial volta a quem chamou depois do relato; as demais só vão ao log.
 async function runAttempt(ctx, attempt) {
@@ -6951,14 +7085,7 @@ async function runAttempt(ctx, attempt) {
     });
     return { deferred: false };
   }
-  const record = {
-    id: attempt.id,
-    instance_id: ctx.instanceId,
-    items: items.map(item => item.delivery_id),
-    phase: 'claimed',
-    evidence: options.evidence,
-    accepted: [],
-  };
+  const record = attemptRecord(ctx, attempt, items);
   journal.attempt = record;
   journal.save();
   ctx.report('attempt_claimed', { attempt_id: attempt.id, items: items.length });
@@ -6971,8 +7098,10 @@ async function runAttempt(ctx, attempt) {
     result = failedResult(error, { sending: record.phase === 'sending', aborted: !!ctx.signal.aborted });
     result.accepted = [...record.accepted];
   }
-  // O relato decidido só vai ao diário local se não chegar ao servidor (o reinício o repete como está).
-  record.report = reportOutcome(ctx, items, result);
+  // O relato decidido entra no diário local antes de sair: numa queda durante o envio, o reinício o repete
+  // como está. Sem isso, um aviso já escrito no destino voltava como incerto.
+  record.report = reportOutcome(ctx, record, result);
+  journal.save();
   const outcome = record.report,
     deferred = outcome.outcome === 'not_sent' && outcome.error_code === 'delivery_deferred' && !outcome.accepted_ids,
     stopping = !!thrown && (thrown.fatal || isAuthRefused(thrown.status)),
@@ -6987,7 +7116,6 @@ async function runAttempt(ctx, attempt) {
       ...(claimNext ? { claim_next: claimOptions(ctx) } : {}),
     });
   } catch (error) {
-    journal.save();
     if (claimNext) ctx.lostClaimNext = attempt.id;
     throw error;
   }
@@ -7005,15 +7133,22 @@ function claimOptions(ctx) {
   };
 }
 // Tentativa recebida pelo claim_next que este processo não vai entregar (parada pedida durante o relato):
-// volta à fila como not_sent adiado, em vez de ficar presa até o prazo.
+// volta à fila como not_sent adiado, em vez de ficar presa até o prazo. A devolução também passa pelo
+// diário local: se não chegar ao servidor, o reinício a repete.
 async function releaseUnrun(ctx, attempt) {
   if (!isLedgerId(attempt?.id)) return;
-  await reportAttempt(ctx, {
-    attempt_id: attempt.id,
-    instance_id: ctx.instanceId,
-    outcome: 'not_sent',
-    error_code: 'delivery_deferred',
-  });
+  const report = { outcome: 'not_sent', error_code: 'delivery_deferred' };
+  try {
+    ctx.journal.attempt = {
+      ...attemptRecord(ctx, attempt, checkedItems(attempt, ctx.journal.consumer.id)),
+      report,
+    };
+    ctx.journal.save();
+  } catch {
+    // Itens ilegíveis ou diário local sem escrita: a devolução ainda vale a tentativa.
+    ctx.journal.attempt = null;
+  }
+  await reportAttempt(ctx, { attempt_id: attempt.id, instance_id: ctx.instanceId, ...report });
 }
 
 // Sinal de trabalho entre o fluxo e o despacho: wake() marca; next() resolve com trabalho ou parada.
@@ -7024,13 +7159,16 @@ function workSignal() {
     wake() {
       pending = true;
       resolver?.();
-      resolver = null;
     },
     async next(signal) {
       while (!pending && !signal.aborted)
         await new Promise(resolve => {
-          resolver = resolve;
-          signal.addEventListener('abort', resolve, { once: true });
+          resolver = () => {
+            signal.removeEventListener('abort', resolver);
+            resolver = null;
+            resolve();
+          };
+          signal.addEventListener('abort', resolver, { once: true });
         });
       pending = false;
     },
@@ -7083,12 +7221,13 @@ async function dispatchLoop(ctx, work, finish) {
     pause = 0;
   while (!signal.aborted) {
     try {
-      const resumed = await settleJournalAttempt(ctx);
-      if (!resumed) {
-        if (pause) await wait(pause, signal);
-        await work.next(signal);
-      }
+      // Relato pendente também passa pela espera: se ele falhar, o próximo laço
+      // não pode tentar reconciliá-lo de novo imediatamente.
+      if (pause) await wait(pause, signal);
       pause = 0;
+      if (signal.aborted) break;
+      const resumed = await settleJournalAttempt(ctx);
+      if (!resumed) await work.next(signal);
       if (signal.aborted) {
         if (resumed?.attempt) await releaseUnrun(ctx, resumed.attempt);
         break;
@@ -7106,7 +7245,8 @@ async function dispatchLoop(ctx, work, finish) {
       if (error.code === 'consumer_stopped') return finish('consumer_stopped');
       if (error.code === 'consumer_not_found') return finish('fallback');
       ctx.report('dispatch_retry', /^[a-z_]{1,40}$/.test(error.code ?? '') ? { code: error.code } : {});
-      pause = ledgerBackoff(failures++);
+      const asked = Number.isSafeInteger(error.retry_after_ms) ? Math.min(60000, error.retry_after_ms) : 0;
+      pause = Math.max(asked, ledgerBackoff(failures++));
       work.wake();
     }
   }
@@ -7116,7 +7256,8 @@ async function streamLoop(ctx, work, finish) {
   const { options, signal, report } = ctx,
     wait = options.wait ?? waitForPoll,
     closing = streamClosing({ report, onStreamClosed: options.onStreamClosed, onConnected: options.onConnected });
-  let failures = 0;
+  let failures = 0,
+    opened = false;
   while (!signal.aborted) {
     try {
       const ended = await ledgerStreamOnce(ctx.state, {
@@ -7126,13 +7267,19 @@ async function streamLoop(ctx, work, finish) {
         report,
         closing,
         provider: ctx.identity.provider,
-        onWork: () => {
+        onWork: info => {
           failures = 0;
-          work.wake();
+          // O despacho já começa acordado. Reconfira ao reconectar e em cada
+          // sinal com trabalho pronto, sem fazer claim quando a fila zera.
+          if (info.state !== undefined) {
+            if (opened) work.wake();
+            opened = true;
+          } else if (info.queued + info.retry_due > 0) work.wake();
         },
       });
       if (signal.aborted) return;
       if (ended === 'unsupported') return finish('fallback');
+      if (ended === 'consumer_stopped') return finish('consumer_stopped');
       if (closing.final())
         return finish(closing.reason() === 'consumer_stopped' ? 'consumer_stopped' : closing.refused());
     } catch (error) {
@@ -7146,6 +7293,15 @@ async function streamLoop(ctx, work, finish) {
   }
 }
 
+// Consumidor parado: o aceite que o destino já deu, e que ficou no diário local, ainda vale (o servidor
+// leva a entrega de uncertain a accepted, late_ack). Sem aceite gravado, nada a relatar: a incerteza que
+// o servidor já registrou é a verdade. Nunca assume outro lote.
+async function settleStopped(ctx) {
+  const attempt = ctx.journal?.attempt,
+    report = attempt?.report;
+  if (!attempt?.accepted.length && report?.outcome !== 'accepted' && !report?.accepted_ids?.length) return;
+  await settleJournalAttempt(ctx);
+}
 // Identidade, consumidor e diário local da sessão; falha transitória repete com backoff. null com a
 // sessão pronta; senão { outcome } (parada pedida, credencial recusada, consumidor parado, listen).
 async function openSession(ctx) {
@@ -7161,12 +7317,17 @@ async function openSession(ctx) {
       if (identity.connection?.credential_kind === 'listen') return { outcome: 'listen' };
       ctx.identity = identity;
       ctx.journal = attemptJournal(options.journalFile, identity, report);
-      return (await openConsumer(ctx)) ? null : { outcome: 'consumer_stopped' };
+      const consumer = await openConsumer(ctx).catch(error => {
+        if (error.code !== 'consumer_stopped') throw error;
+        return null;
+      });
+      if (consumer) return null;
+      await settleStopped(ctx);
+      return { outcome: 'consumer_stopped' };
     } catch (error) {
       if (ctx.signal.aborted) break;
       if (error.fatal) throw error;
       if (isAuthRefused(error.status)) return { outcome: 'identity_refused' };
-      if (error.code === 'consumer_stopped') return { outcome: 'consumer_stopped' };
       report('reconnecting');
       await wait(ledgerBackoff(++failures), ctx.signal);
     }
@@ -7176,7 +7337,7 @@ async function openSession(ctx) {
 // Uma sessão do diário: identidade, consumidor, fluxo p3 e despacho em paralelo até parar. Retorna
 // undefined (parada pedida), 'identity_refused', 'consumer_stopped', 'fallback' (servidor recusou o p3
 // ou não reconhece o consumidor) ou 'listen' (credencial sem diário); erro fatal é relançado.
-async function ledgerSession(state, options, report, { claimNext = false } = {}) {
+async function ledgerSession(state, options, report, { claimNext = false, notSentIds = false } = {}) {
   const stop = new AbortController(),
     signal = options.signal ? AbortSignal.any([options.signal, stop.signal]) : stop.signal;
   const ctx = {
@@ -7186,6 +7347,7 @@ async function ledgerSession(state, options, report, { claimNext = false } = {})
     signal,
     instanceId: randomUUID(),
     claimNext,
+    notSentIds,
     tool: (name, args = {}) =>
       callTool(state, name, args, {
         request: options.request ?? requestJson,
@@ -7208,7 +7370,11 @@ async function ledgerSession(state, options, report, { claimNext = false } = {})
     };
   await Promise.all([streamLoop(ctx, work, finish), dispatchLoop(ctx, work, finish)]);
   if (outcome?.error) throw outcome.error;
-  if (outcome === 'consumer_stopped') report('consumer_stopped');
+  if (outcome === 'consumer_stopped') {
+    report('consumer_stopped');
+    // Se este relato falhar, o diário local continua com ele, e o próximo início o repete.
+    await settleStopped(ctx).catch(() => report('dispatch_retry'));
+  }
   return options.signal?.aborted ? undefined : outcome;
 }
 
@@ -7240,9 +7406,10 @@ async function eventsWithUpgrade(state, options, { recheck, recheckFrom, report 
 // - consumer: { name (^[a-z0-9][a-z0-9._:-]{0,63}$, estável por destino), kind };
 // - dispatch(items, delivery) entrega os itens e devolve { accepted: [delivery_id], rest, error_code,
 //   receipt }; chama delivery.sending() imediatamente antes do runtime e, na escrita item a item,
-//   delivery.sending(id) antes de cada item e delivery.accepted(id) depois dele. O relato tem um só
-//   resto: com mais de um item por tentativa, a queda durante a escrita de um item deixa incertos ele
-//   e os seguintes; por isso os receptores item a item do conector assumem um item por vez (maxItems 1);
+//   delivery.sending(id) antes de cada item e delivery.accepted(id) depois dele. Um lote que não leva
+//   todos os itens chama delivery.sending([ids]) com os que leva. Num servidor sem not_sent_ids (anterior
+//   à 1.40), o relato tem um só resto, e a queda durante a escrita de um item deixa incertos ele e os
+//   seguintes; por isso os receptores item a item do conector assumem um item por vez (maxItems 1);
 // - evidence (runtime_ack, local_write ou channel_write); ready(signal) antes de cada claim; maxItems
 //   (número ou função); leaseMs; identityRefused(identity, provider);
 // - journalFile (`<cursor>.attempt.json`; sem ele, só em memória) e cursorFile (cursor do protocolo 2,
@@ -7258,12 +7425,12 @@ export async function watchDeliveries(state, options = {}) {
       ledgerEvidence.includes(options.evidence),
     fallbacks = 0;
   while (!signal?.aborted) {
-    const { announced, claimNext } = ledgerAllowed
+    const { announced, claimNext, notSentIds } = ledgerAllowed
       ? await ledgerManifest(state, { request: options.request, signal })
-      : { announced: false, claimNext: false };
+      : { announced: false };
     if (signal?.aborted) return;
     if (announced) {
-      const outcome = await ledgerSession(state, options, report, { claimNext });
+      const outcome = await ledgerSession(state, options, report, { claimNext, notSentIds });
       if (signal?.aborted) return;
       if (outcome !== 'fallback' && outcome !== 'listen') return outcome;
       report('ledger_fallback', { reason: outcome === 'listen' ? 'listen_credential' : 'server' });
@@ -8233,9 +8400,18 @@ async function roomDeliverySnapshot(receiver, delivery) {
     )
       return null;
   }
+  if (
+    meta.event === 'request_outcome' &&
+    !(await readableOutcome(meta, room, principalId, delivery.roomIdentity?.connection, getResponseRequests))
+  )
+    return null;
   // A rota/credencial pode mudar enquanto get_room ou a consulta aguardam.
   delivery.roomIdentity = await freshIdentity();
   if (delivery.roomIdentity === null) return null;
+  delivery.confirmedReply =
+    room?.state !== 'paused' &&
+    !noticeOnRoute(delivery.roomIdentity?.connection, meta) &&
+    (await confirmedRoomReply(meta, room, receiver.getActivity));
   return room;
 }
 
@@ -8309,6 +8485,11 @@ function deliveryEligible(receiver, delivery, room) {
   const { principalId, now } = receiver,
     { meta, messageId, responseRequest, roomIdentity } = delivery;
   if (delivery.privateEvent) return !!room;
+  if (meta.event === 'request_outcome') {
+    if (room?.state === 'paused') fail(msg('connector.codexDelivery.paused'), { code: 'delivery_deferred' });
+    const connection = roomIdentity?.connection;
+    return !!room && (!connection || !!connection.rooms?.some(scope => scope.room_id === meta.room_id));
+  }
   if (!['active', 'waiting', 'paused'].includes(room?.state)) return false;
   if (room.deadline != null && (!Number.isSafeInteger(room.deadline) || room.deadline <= now())) return false;
   if (principalId && !room.participants?.some(p => p.id === principalId && p.enabled && p.role === 'speaker'))
@@ -8318,17 +8499,7 @@ function deliveryEligible(receiver, delivery, room) {
       !current || (item?.target_connection_id === current.id && item?.target_generation === current.generation);
   if (current) {
     if (!current.rooms?.some(scope => scope.room_id === meta.room_id && scope.role === 'speaker')) return false;
-    if (
-      ['mention', 'room_activity'].includes(meta.event) &&
-      !current.routing?.some(
-        route =>
-          route.room_id === meta.room_id &&
-          route.is_selected === true &&
-          route.target_connection_id === current.id &&
-          route.target_generation === current.generation,
-      )
-    )
-      return false;
+    if (room.state !== 'paused' && !noticeOnRoute(current, meta) && !delivery.confirmedReply) return false;
   }
   if (
     meta.event === 'response_requested' &&
@@ -8337,6 +8508,7 @@ function deliveryEligible(receiver, delivery, room) {
       responseRequest.room_id !== meta.room_id ||
       responseRequest.message_id !== messageId ||
       responseRequest.recipient_id !== principalId ||
+      (meta.dispatch_seq && responseRequest.dispatch_seq !== Number(meta.dispatch_seq)) ||
       !sameTarget(responseRequest) ||
       responseRequest.state !== 'pending' ||
       (responseRequest.execution_state !== 'pending' &&
@@ -8353,6 +8525,7 @@ function deliveryEligible(receiver, delivery, room) {
     meta.event === 'turn' &&
     (room.current_turn?.id !== meta.turn_id ||
       !sameTarget(room.current_turn) ||
+      !sameDispatch(meta, room.current_turn) ||
       (room.current_turn?.state !== 'pending' &&
         !(room.state === 'paused' && room.current_turn?.state === 'interrupted')) ||
       (principalId && room.current_turn.agent_id !== principalId))
@@ -8361,9 +8534,7 @@ function deliveryEligible(receiver, delivery, room) {
   // Pausa preserva a chamada. Lançar mantém o evento fora de seen/cursor;
   // uma retomada autorizada poderá entregar a mesma pendência novamente.
   if (room.state === 'paused') fail(msg('connector.codexDelivery.paused'), { code: 'delivery_deferred' });
-  // O desfecho de um pedido é informativo: não depende de poder escrever agora.
-  if (meta.event !== 'request_outcome' && isCodexFreeRoom(room) && room.permissions.can_send_message !== true)
-    return false;
+  if (isCodexFreeRoom(room) && room.permissions.can_send_message !== true) return false;
   return true;
 }
 
@@ -8447,16 +8618,18 @@ function roomMessageContent({ meta, messageId, responseRequest }, room, eventId,
         recipient_id: responseRequest.recipient_id,
         state: responseRequest.state,
         execution_state: responseRequest.execution_state,
+        ...(meta.dispatch_seq ? { dispatch_seq: Number(meta.dispatch_seq) } : {}),
+        ...(Number.isSafeInteger(responseRequest.respond_by) ? { respond_by: responseRequest.respond_by } : {}),
       };
     }
+    const notices = {
+      response_requested: msg('connector.codexDelivery.freeResponseRequested'),
+      consultation_result: msg('connector.codexDelivery.freeConsultation'),
+      mention: msg('connector.codexDelivery.freeMention'),
+    };
     noticeContent = String(
       msg('connector.codexDelivery.freeNotice', {
-        notice:
-          meta.event === 'response_requested'
-            ? msg('connector.codexDelivery.freeResponseRequested')
-            : meta.event === 'mention'
-              ? msg('connector.codexDelivery.freeMention')
-              : msg('connector.codexDelivery.freeActivity'),
+        notice: notices[meta.event] ?? msg('connector.codexDelivery.freeActivity'),
       }),
     );
     const free = msg('connector.codexDelivery.freeInstructions');
@@ -8561,6 +8734,7 @@ function codexReceiver({
   getInvitation,
   getResponseRequests,
   getReplies,
+  getActivity,
   now = Date.now,
 }) {
   if (connection != null && !validControlConnection(connection)) fail(msg('connector.codex.controlRequired'));
@@ -8597,6 +8771,7 @@ function codexReceiver({
       getRoom,
       getResponseRequests,
       getReplies,
+      getActivity,
       now,
       freshIdentity,
     },
@@ -8614,6 +8789,7 @@ export function codexDelivery({
   getInvitation,
   getResponseRequests,
   getReplies,
+  getActivity,
   onTurnAccepted,
   signal,
   wait = waitForPoll,
@@ -8632,6 +8808,7 @@ export function codexDelivery({
       getInvitation,
       getResponseRequests,
       getReplies,
+      getActivity,
       now,
     });
   return async notice => {
@@ -8710,7 +8887,8 @@ function codexConsumerName(threadId) {
 }
 // Receptor Codex do diário: ready() só libera o claim com a conversa ociosa (ativa, os avisos se
 // acumulam no servidor); dispatch revalida o lote, confere a conversa de novo e chama um único
-// turn/start, cujo turn.id é o recibo (runtime_ack). O que não coube ou foi adiado volta à fila.
+// turn/start, cujo turn.id é o recibo (runtime_ack). O que não coube ou foi adiado volta à fila, também
+// quando a chamada fica sem resposta: só os avisos do lote enviado ficam incertos.
 function codexBatchDelivery(options) {
   const { threadId, rpc, principalId, connectorHint, report, onTurnAccepted, presence } = options,
     { receiver, pin } = codexReceiver(options);
@@ -8739,14 +8917,21 @@ function codexBatchDelivery(options) {
         return { accepted: [], rest: 'not_sent', error_code: skipped.deferred ? 'delivery_deferred' : 'inapplicable' };
       // A conversa pode ter ficado ativa durante a revalidação; a credencial é conferida de novo.
       if ((await threadStatus()) !== 'idle' || delivery.signal.aborted) return deferredAll;
-      if (!(await receiver.freshIdentity())) return deferredAll;
+      const current = await receiver.freshIdentity();
+      if (!current || delivery.signal.aborted) return deferredAll;
+      // Se o escopo ou a rota mudaram durante a leitura, o próximo claim
+      // revalida o lote. Uma resposta já confirmada continua na conexão autora.
+      for (const { delivery: state, room } of ready) {
+        state.roomIdentity = current;
+        if (!deliveryEligible(receiver, state, room)) return deferredAll;
+      }
       const contents = ready.map(({ item, delivery: state, room, notice }) =>
           deliveryContent(state, room, item.delivery_id, notice.params.content),
         ),
         { text, count } = batchDeliveryText(contents, connectorHint, limits.chars),
         sent = ready.slice(0, count),
         connectionPin = pin();
-      delivery.sending();
+      delivery.sending(sent.map(({ item }) => item.delivery_id));
       let started;
       try {
         started = await rpc.request('turn/start', {
@@ -8927,6 +9112,7 @@ async function codexReceivers({
     getInvitation: invitationId => tool('list_invitations', { invitation_id: invitationId }),
     getResponseRequests: args => tool('list_response_requests', args),
     getReplies: args => tool('list_replies', args),
+    getActivity: args => tool('list_activity', args),
     getRoom: (roomId, { after_id: afterId = 0 } = {}) => tool('get_room', { room_id: roomId, after_id: afterId }),
     onTurnAccepted: (turnId, origin) => {
       if (observation.activity) observation.activity.bindTurn(turnId, origin);

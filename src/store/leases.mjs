@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { AppError, digest, secret } from '../errors.mjs';
-import { codedError } from '../contracts.mjs';
+import { codedError, inputs, readInput } from '../contracts.mjs';
 import { msg } from '../i18n.mjs';
 
 // Hash da licença comparado em tempo constante (1.31): o tempo da comparação não indica quantos caracteres batem.
@@ -66,8 +66,10 @@ export class LeaseMethods {
   // A licença apresentada é a vigente do trabalho `job` (linha de turns ou response_requests). Modo
   // token: o token confere com o hash. Modo credential: nenhum token, o portador é a credencial de p
   // e o trabalho está em execução. Nenhum dos dois aceita a forma do outro.
-  leaseHeld(p, job, token) {
-    if (!job?.lease_hash) return false;
+  leaseHeld(p, job, token, expectedDispatchSeq = undefined) {
+    // A mesma credencial pode ter reassumido o mesmo ID após uma pausa.
+    if (!job?.lease_hash || (expectedDispatchSeq !== undefined && expectedDispatchSeq !== job.dispatch_seq))
+      return false;
     if (job.lease_mode === 'credential')
       return token === undefined && job.lease_holder === this.holderKey(p) && running(job);
     return typeof token === 'string' && sameDigest(job.lease_hash, digest(token));
@@ -84,6 +86,10 @@ export class LeaseMethods {
     job,
     { status = 400, message = msg('store.leases.incomplete'), required = false, typed = false } = {},
   ) {
+    if (input.expected_dispatch_seq !== undefined) {
+      readInput(inputs.sendMessage.fields.expected_dispatch_seq, input.expected_dispatch_seq);
+      required = true;
+    }
     if (!required && input.turn_id === undefined && input.turn_token === undefined) return;
     const given = typed ? value => typeof value === 'string' : value => value !== undefined;
     if (given(input.turn_id) && given(input.turn_token)) return;

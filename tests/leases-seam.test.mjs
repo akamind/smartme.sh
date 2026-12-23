@@ -273,3 +273,79 @@ test('(1.13) a licença por token grava lease_mode=token sem portador; credentia
   args({ turn_id: 't', turn_token: 5 });
   refused(() => args({ turn_id: 't', turn_token: 5 }, { typed: true }), 400, 'Informe a licença completa da execução.');
 });
+
+for (const mode of ['free', 'legacy'])
+  test(`licença credential de ${mode} recusa resultados de despacho anterior do mesmo titular`, async t => {
+    const f = await fixture(t),
+      { store, admin, worker } = f,
+      room = f[mode],
+      author = mode === 'free' ? f.asker : admin,
+      claim = () => store.claimTurn(worker, room.id, { license: 'credential' }).turn;
+    store.postMessage(author, room.id, {
+      body: 'Pedido com retomada',
+      request_key: randomUUID(),
+      requires_response: true,
+      recipient_id: worker.id,
+    });
+    const prior = claim(),
+      old = { turn_id: prior.id, expected_dispatch_seq: prior.dispatch_seq },
+      invalid = { status: 409, code: 'license_invalid' };
+    store.control(admin, room.id, 'pause');
+    if (mode === 'free')
+      assert.throws(
+        () =>
+          store.dismissResponseRequest(worker, {
+            response_request_id: prior.id,
+            expected_dispatch_seq: prior.dispatch_seq,
+          }),
+        invalid,
+      );
+    store.control(admin, room.id, 'resume');
+    const current = claim();
+    assert.equal(current.id, prior.id);
+    assert.equal(current.dispatch_seq, prior.dispatch_seq + 1);
+    assert.equal(store.turnStatus(worker, current.id, undefined, prior.dispatch_seq).active, false);
+    assert.throws(() => store.skipTurn(worker, old), invalid);
+    assert.throws(() => store.failTurn(worker, prior.id, undefined, 'Falha antiga', prior.dispatch_seq), invalid);
+    const message = { ...old, body: 'Resposta', request_key: randomUUID() };
+    assert.throws(() => store.postMessage(worker, room.id, message), invalid);
+    if (mode === 'free') {
+      const upload = await f.upload(worker);
+      await assert.rejects(f.files.publish(worker, { ...old, upload_id: upload, request_key: randomUUID() }), invalid);
+    }
+    assert.equal(store.turnStatus(worker, current.id, undefined, current.dispatch_seq).active, true);
+    message.expected_dispatch_seq = current.dispatch_seq;
+    const answer = store.postMessage(worker, room.id, message);
+    assert.equal(answer.duplicate, false);
+    assert.equal(store.postMessage(worker, room.id, message).duplicate, true);
+  });
+
+test('publicação de anexo revalida o despacho depois de promover os bytes', async t => {
+  const { files, upload, store, free, worker, asker, admin } = await fixture(t);
+  store.postMessage(asker, free.id, {
+    body: 'Anexe o texto',
+    request_key: randomUUID(),
+    recipient_id: worker.id,
+    requires_response: true,
+  });
+  const claim = () => store.claimTurn(worker, free.id, { license: 'credential' }).turn,
+    prior = claim(),
+    commit = files.storage.commit.bind(files.storage);
+  files.storage.commit = async args => {
+    await commit(args);
+    store.control(admin, free.id, 'pause');
+    store.control(admin, free.id, 'resume');
+    assert.equal(claim().dispatch_seq, prior.dispatch_seq + 1);
+  };
+  await assert.rejects(
+    files.publish(worker, {
+      upload_id: await upload(worker),
+      request_key: randomUUID(),
+      turn_id: prior.id,
+      expected_dispatch_seq: prior.dispatch_seq,
+    }),
+    { status: 409, code: 'license_invalid' },
+  );
+  assert.equal(store.get('SELECT COUNT(*) AS n FROM messages WHERE author_id=?', worker.id).n, 0);
+  assert.equal(store.turnStatus(worker, prior.id, undefined, prior.dispatch_seq + 1).active, true);
+});

@@ -79,13 +79,17 @@ export function backlog(store, consumerId) {
 // retry_after_ms do claim vazio.
 export function readiness(store, consumerId, now) {
   const row = store.get(
-    `SELECT COALESCE(SUM(d.state='queued'),0) AS queued,
+    `SELECT summary.queued,summary.retry_due,summary.oldest_queued_at,summary.next_retry_at,
+      latest.event_key AS last_key FROM (
+      SELECT COALESCE(SUM(d.state='queued'),0) AS queued,
+      MAX(CASE WHEN d.state='queued' THEN d.rowid END) AS last_position,
       COALESCE(SUM(d.state='retry_wait' AND d.next_attempt_at<=?),0) AS retry_due,
       MIN(d.queued_at) AS oldest_queued_at,
       MIN(CASE WHEN d.state='retry_wait' AND d.next_attempt_at>? THEN d.next_attempt_at END) AS next_retry_at
     FROM deliveries d JOIN delivery_consumers c ON c.id=d.consumer_id LEFT JOIN rooms r ON r.id=d.room_id
     WHERE d.consumer_id=? AND d.state IN ('queued','retry_wait') AND (r.state IS NULL OR r.state<>'paused')
-    AND (${scopeBlock}) IS NULL`,
+    AND (${scopeBlock}) IS NULL
+    ) summary LEFT JOIN deliveries latest ON latest.rowid=summary.last_position`,
     now,
     now,
     consumerId,

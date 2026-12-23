@@ -2,7 +2,7 @@
 // turn_token é opcional no schema: o Store o exige na licença por token (mesmas mensagens) e o
 // dispensa só na licença credential do mesmo trabalho (claim_turn com license=credential).
 import { text, int, bool, choice, operation } from './spec.mjs';
-import { roomId, checkedRoomId } from './fields.mjs';
+import { roomId, checkedRoomId, expectedDispatchSeq } from './fields.mjs';
 import { msg } from '../i18n.mjs';
 
 export const turnInputs = Object.freeze({
@@ -26,6 +26,7 @@ export const turnInputs = Object.freeze({
       response_request_id: text(msg('contracts.labels.replyRequest'), 80, {
         description: msg('contracts.turns.dismissRequestId'),
       }),
+      expected_dispatch_seq: expectedDispatchSeq,
       turn_token: text(null, 100, {
         description: msg('contracts.turns.dismissToken'),
       }),
@@ -49,6 +50,7 @@ export const turnInputs = Object.freeze({
     'skip_turn',
     {
       turn_id: text(null, 80, { description: msg('contracts.fields.turnId') }),
+      expected_dispatch_seq: expectedDispatchSeq,
       turn_token: text(null, 100, { description: msg('contracts.fields.turnToken') }),
     },
     ['turn_id'],
@@ -68,6 +70,7 @@ export const turnInputs = Object.freeze({
     'turn_status',
     {
       turn_id: text(null, 80, { description: msg('contracts.fields.turnId') }),
+      expected_dispatch_seq: expectedDispatchSeq,
       turn_token: text(null, 100, {
         description: msg('contracts.turns.statusToken'),
       }),
@@ -78,6 +81,7 @@ export const turnInputs = Object.freeze({
     'fail_turn',
     {
       turn_id: text(null, 80, { description: msg('contracts.fields.turnId') }),
+      expected_dispatch_seq: expectedDispatchSeq,
       turn_token: text(null, 100, { description: msg('contracts.fields.turnToken') }),
       error: text(msg('contracts.labels.error'), 300, { description: msg('contracts.turns.error') }),
     },

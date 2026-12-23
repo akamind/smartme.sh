@@ -12,7 +12,8 @@ import { msg } from '../i18n.mjs';
 // anterior (schema.mjs), a impressão digital do corpo original é trocada pela marca de removida
 // (rules.mjs) e, depois do commit, um checkpoint TRUNCATE esvazia o WAL. Quem já leu a mensagem
 // (agentes, painéis abertos, exportações) e os backups anteriores guardam a cópia: a remoção não
-// substitui trocar o segredo. admin_audit registra a remoção sem texto livre; o motivo fica na
+// substitui trocar o segredo. As execuções em andamento na sala, cujo contexto pode trazer o trecho, voltam
+// à fila (restartRunningInternal, executions.mjs). admin_audit registra a remoção sem texto livre; o motivo fica na
 // mensagem, visível a quem lê a sala ou a conversa.
 // A marca sai na língua da instalação (SMARTME_LANG) no momento da remoção e fica gravada no corpo.
 const excerptMark = () => String(msg('store.redactions.excerptMark')),
@@ -45,13 +46,6 @@ const roomBodyMax = inputs.sendMessage.fields.body.max,
     description: inputs.beginFileUpload.fields.description.max,
     version: inputs.beginFileUpload.fields.version.max,
   };
-// A conclusão copia o corpo para rooms.summary (postMessage e a conclusão do chat livre): o resumo
-// recebe a mesma remoção. null quando o resumo não muda.
-function redactedSummary(summary, original, excerpt) {
-  if (!summary) return null;
-  if (excerpt === null) return summary === original ? messageMark() : null;
-  return summary.includes(excerpt) ? summary.split(excerpt).join(excerptMark()) : null;
-}
 const scopeOf = excerpt => (excerpt === null ? 'message' : 'excerpt');
 
 export class RedactionMethods {
@@ -105,18 +99,19 @@ export class RedactionMethods {
         reason,
         row.id,
       );
-      const summary = redactedSummary(
-        this.get('SELECT summary FROM rooms WHERE id=?', roomId).summary,
-        row.body,
-        excerpt,
-      );
-      if (summary !== null) this.run('UPDATE rooms SET summary=? WHERE id=?', summary, roomId);
+      // A conclusão copia o corpo para rooms.summary (postMessage e a conclusão do chat livre). O resumo é
+      // sempre igual ao corpo atual de uma conclusão da sala, e só a remoção numa conclusão com esse texto o
+      // altera: trocado por outra mensagem, ele deixaria de acompanhar as remoções da própria conclusão.
+      const summaryChanged =
+        row.kind === 'conclusion' &&
+        this.run('UPDATE rooms SET summary=? WHERE id=? AND summary=?', change.body, roomId, row.body).changes > 0;
       this.adminAuditInternal(p.id, 'redact_message', 'message', String(row.id), roomId, {
         scope: scopeOf(excerpt),
         occurrences: change.occurrences,
         author_id: row.author_id,
-        summary_changed: summary !== null,
+        summary_changed: summaryChanged,
       });
+      this.restartRunningInternal(roomId);
       this.event(roomId, 'message_redacted');
       return {
         message: publicMessage(this.get('SELECT * FROM messages WHERE id=?', row.id)),
@@ -182,7 +177,10 @@ export class RedactionMethods {
         message_changed: messageChanged,
       });
       this.event(row.room_id, 'files');
-      if (messageChanged) this.event(row.room_id, 'message_redacted');
+      if (messageChanged) {
+        this.restartRunningInternal(row.room_id);
+        this.event(row.room_id, 'message_redacted');
+      }
       return { file_id: fileId, duplicate: false, occurrences, message_changed: messageChanged };
     });
   }

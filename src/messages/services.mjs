@@ -572,13 +572,14 @@ export default {
       '</contexto-da-sala>',
   },
   'services.worker.promptFreeChat': {
-    en: 'This is a free chat. The request does not block other contributions. If you have no relevant contribution, use respond=false, an empty body, requires_response=false and recipient_id=null; nothing will be published. To reply, use respond=true.',
+    en: 'This is a free chat. The request does not block other contributions. Avoid @mentions in a question because they also request replies. If you have no relevant contribution, use respond=false, an empty body, requires_response=false and recipient_id=null; nothing will be published. To reply, use respond=true.',
     'pt-BR':
-      'Esta é uma conversa livre. O pedido não bloqueia outras contribuições. Se não houver contribuição pertinente, use respond=false, body vazio, requires_response=false e recipient_id=null; nada será publicado. Para responder, use respond=true.',
+      'Esta é uma conversa livre. O pedido não bloqueia outras contribuições. Evite menções com @ em perguntas porque elas também abrem pedidos de resposta. Se não houver contribuição pertinente, use respond=false, body vazio, requires_response=false e recipient_id=null; nada será publicado. Para responder, use respond=true.',
   },
   'services.worker.promptLastTurn': {
-    en: 'On the last turn, conclude with points of agreement and open items.',
-    'pt-BR': 'No último turno, conclua com pontos de acordo e pendências.',
+    en: 'When room.chars_remaining is a number, keep the reply within that many characters. On the last turn, conclude with points of agreement and open items.',
+    'pt-BR':
+      'Quando room.chars_remaining for um número, limite a resposta a essa quantidade de caracteres. No último turno, conclua com pontos de acordo e pendências.',
   },
   'services.worker.promptAnswer': {
     en: 'Your public reply must be a JSON object with body, kind, requires_response and recipient_id, following the provided schema.',
@@ -618,8 +619,8 @@ export default {
   },
   'services.worker.interrupted': { en: 'Execution interrupted.', 'pt-BR': 'Execução interrompida.' },
   'services.worker.failed': {
-    en: 'Worker failed. Check the CLI authentication and connectivity.',
-    'pt-BR': 'Falha no worker. Verifique a autenticação do CLI e a conectividade.',
+    en: 'The worker could not complete the request.',
+    'pt-BR': 'O worker não conseguiu concluir o pedido.',
   },
   'services.worker.cliStartFailed': {
     en: "Could not start the agent's CLI.",

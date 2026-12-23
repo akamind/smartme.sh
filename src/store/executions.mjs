@@ -2,6 +2,7 @@ import { AppError, ensure } from '../errors.mjs';
 import { flag } from '../validation.mjs';
 import { msg } from '../i18n.mjs';
 import { assertInTransaction } from './db.mjs';
+import { freeRoom } from './rules.mjs';
 import { readInput, checkKeys, inputs, codedError, requestContract } from '../contracts.mjs';
 
 // Ciclo do pedido e da execução (1.13, B01/B05; dona: F2): cancelamento, reabertura, reassociação,
@@ -320,6 +321,26 @@ export class ExecutionMethods {
       return { reopened: true, dispatch_seq: current.dispatch_seq, ...jobView(this, p, job.type, current) };
     });
   }
+  // Remoção de texto (redactions.mjs), na transação dela: o contexto que o claim entregou pode trazer o
+  // trecho. As execuções em andamento na sala voltam a pending com despacho novo: a licença antiga não
+  // publica mais e o próximo claim lê o texto atual. Não gasta reabertura, e a sala por turnos devolve a
+  // contagem que o claim somou (senão, o último turno não recomeçaria).
+  restartRunningInternal(roomId) {
+    assertInTransaction(this, 'restartRunningInternal');
+    const bounded = !freeRoom(this.get('SELECT * FROM rooms WHERE id=?', roomId));
+    for (const row of this.all("SELECT * FROM turns WHERE room_id=? AND state='running'", roomId)) {
+      backToPending(this, 'turn', row);
+      if (bounded) this.run('UPDATE rooms SET turn_count=MAX(0,turn_count-1) WHERE id=?', roomId);
+      this.event(roomId, 'turn');
+    }
+    for (const row of this.all(
+      "SELECT * FROM response_requests WHERE room_id=? AND state='pending' AND execution_state='running'",
+      roomId,
+    )) {
+      backToPending(this, 'response_request', row);
+      this.event(roomId, 'response_request');
+    }
+  }
   // POST /api/executions/reassign: só o administrador humano move uma execução para outra conexão
   // do mesmo participante. pending, interrupted e failed; running só com interrupt (anula a
   // licença). Entrega em voo ou incerta exige uncertain_decision. Resultados tardios da conexão
@@ -434,6 +455,7 @@ export class ExecutionMethods {
           roomId,
           role,
         );
+      if (role !== null) this.connections.restoreReplies(roomId, c);
       this.run(
         'INSERT INTO connection_audit(actor_id,connection_id,action,room_id,created_at) VALUES(?,?,?,?,?)',
         p.id,
@@ -476,6 +498,7 @@ export class ExecutionMethods {
       requestId,
     );
     if (!request) throw new Error(msg('store.executions.outcomeRequestMissing', { requestId }));
+    this.deliverySignals.notify(request.author_id);
     return Number(
       this.run(
         `INSERT INTO request_outcomes(response_request_id,room_id,message_id,author_id,recipient_id,outcome,reason,actor_id,created_at)

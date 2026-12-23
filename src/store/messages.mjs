@@ -37,7 +37,11 @@ function answeredTurn(store, p, id, input, startQuestion, wantsReply) {
       id,
       p.id,
     );
-    if (!(turn && store.leaseHeld(p, turn, input.turn_token) && turn.lease_expires > store.clock()))
+    if (!(
+      turn &&
+      store.leaseHeld(p, turn, input.turn_token, input.expected_dispatch_seq) &&
+      turn.lease_expires > store.clock()
+    ))
       throw codedError('license_invalid', msg('store.messages.turnInvalid'));
     store.connections.assertJob(p, turn, 'license_invalid');
   } else if (wantsReply)
@@ -49,19 +53,15 @@ function answeredTurn(store, p, id, input, startQuestion, wantsReply) {
   return turn;
 }
 // Depois da mensagem: com limites (bounded), encerra a sala no teto de turnos ou de texto; senão
-// abre o turno pedido ao destinatário ou, concluído o turno do agente, deixa a sala aguardando.
+// abre o turno pedido ao destinatário ou, concluído o turno do agente, deixa a sala aguardando. O claim já
+// contou o turno em andamento: no último, o adendo de uma pessoa não encerra a sala antes da resposta.
 function advanceRoom(store, id, messageId, recipient, wantsReply, turn) {
-  const current = store.get('SELECT * FROM rooms WHERE id=?', id);
-  if (
-    current.limit_policy !== 'time_only' &&
-    (current.turn_count >= current.max_turns || current.chars_used >= current.max_chars)
-  )
-    store.closeInternal(
-      id,
-      String(
-        current.turn_count >= current.max_turns ? msg('store.common.turnLimit') : msg('store.messages.textBudget'),
-      ),
-    );
+  const current = store.get('SELECT * FROM rooms WHERE id=?', id),
+    noTurns =
+      current.turn_count >= current.max_turns &&
+      !store.get("SELECT 1 FROM turns WHERE room_id=? AND state='running'", id);
+  if (current.limit_policy !== 'time_only' && (noTurns || current.chars_used >= current.max_chars))
+    store.closeInternal(id, String(noTurns ? msg('store.common.turnLimit') : msg('store.messages.textBudget')));
   else if (wantsReply) {
     const turnId = randomUUID();
     store.run(
@@ -85,13 +85,22 @@ export class MessageMethods {
     if (freeRoom(room)) return this.postFreeMessage(p, id, input, { inTransaction });
     // 1.16: chaves fechadas também no caminho legado, como no chat livre e no schema do MCP.
     checkKeys(inputs.sendMessage, input);
+    if (input.expected_dispatch_seq !== undefined) {
+      this.assertLeaseArgs(p, input);
+      if (p.kind !== 'agent' || startQuestion) throw codedError('license_invalid', msg('store.messages.turnInvalid'));
+    }
+    // Se a sala mudou de modo, a repetição continua sujeita às permissões atuais, mas usa
+    // o contrato original antes das validações exclusivas de uma nova publicação legada.
+    const requestKey = readInput(sendShape.request_key, input.request_key),
+      prior = this.get('SELECT * FROM messages WHERE author_id=? AND request_key=?', p.id, requestKey);
+    if (prior?.fingerprint && !prior.fingerprint.startsWith('legacy:'))
+      return this.postFreeMessage(p, id, input, { inTransaction });
     // O prazo próprio vale só onde se abrem pedidos de resposta (chat livre); medido antes da recusa.
     if (input.respond_within_seconds !== undefined) {
       readInput(sendShape.respond_within_seconds, input.respond_within_seconds);
       throw codedError('request_deadline_unsupported', msg('store.messages.deadlineFreeChatOnly'));
     }
-    const requestKey = readInput(sendShape.request_key, input.request_key),
-      body = readInput(sendShape.body, input.body);
+    const body = readInput(sendShape.body, input.body);
     this.guardContent(p, { body });
     const kind = input.kind ?? 'message';
     readInput(sendShape.kind, kind);
@@ -132,12 +141,7 @@ export class MessageMethods {
         duplicate: true,
       };
     };
-    const prior = this.get('SELECT * FROM messages WHERE author_id=? AND request_key=?', p.id, requestKey);
-    if (prior) {
-      if (prior.fingerprint && !prior.fingerprint.startsWith('legacy:'))
-        return this.postFreeMessage(p, id, input, { inTransaction });
-      return duplicate(prior);
-    }
+    if (prior) return duplicate(prior);
     // Publicação com a licença de um turno reassociado para outra conexão (B01).
     if (!inTransaction && p.kind === 'agent' && !startQuestion && input.turn_id !== undefined)
       this.refuseLateResult(p, input.turn_id, 'send_message');
@@ -187,6 +191,10 @@ export class MessageMethods {
           p.connection_generation,
           messageId,
         );
+      const answered = turn?.request_message_id ?? null;
+      this.connections.bindReply({ id: messageId, roomId: id, authorId: p.id, replyTo: answered }, author =>
+        this.mentioned({ id: author }, body),
+      );
       if (turn)
         this.run("UPDATE turns SET state='completed',lease_hash=NULL,completed_at=? WHERE id=?", this.clock(), turn.id);
       this.run('UPDATE rooms SET chars_used=chars_used+?, updated_at=? WHERE id=?', body.length, this.clock(), id);

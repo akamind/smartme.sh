@@ -48,6 +48,15 @@ export class RoomLifecycleMethods {
     );
     this.event(id, 'room');
   }
+  // Turno que termina sem resposta numa sala com limites (falha do agente ou licença vencida): pausa, à
+  // espera de uma pessoa. Sem saldo de texto não há o que retomar, e a sala encerra, como no claim.
+  stopTurnInternal(id, reason) {
+    const room = this.get('SELECT * FROM rooms WHERE id=?', id),
+      exhausted = room.limit_policy !== 'time_only' && room.chars_used >= room.max_chars;
+    if (exhausted) this.closeInternal(id, String(msg('store.messages.textBudget')));
+    else this.pauseInternal(id, reason);
+    return { paused: !exhausted };
+  }
   sweep() {
     const now = this.clock();
     // Leitura barata antes de pedir o bloqueio de escrita: sem prazo vencido nem
@@ -74,7 +83,7 @@ export class RoomLifecycleMethods {
       for (const t of this.all("SELECT id,room_id FROM turns WHERE state='running' AND lease_expires<=?", now)) {
         if (freeRoom(this.get('SELECT * FROM rooms WHERE id=?', t.room_id)))
           this.run("UPDATE turns SET state='interrupted',lease_hash=NULL WHERE id=?", t.id);
-        else this.pauseInternal(t.room_id, String(msg('store.roomLifecycle.agentTimedOut')));
+        else this.stopTurnInternal(t.room_id, String(msg('store.roomLifecycle.agentTimedOut')));
       }
       // Licença vencida no chat livre (§3.6): o pedido continua pending e o autor recebe o desfecho.
       const lapsed = this.all(

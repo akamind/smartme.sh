@@ -362,10 +362,26 @@ function ledgerFrame(event, data, consumerId) {
     ? { track: 'private', private_after_id: data.private_after_id, max_pruned_id: data.max_pruned_id }
     : null;
 }
+// Código de uma recusa HTTP em JSON (até 4 KiB), ou null.
+async function refusalCode(res) {
+  const chunks = [];
+  let size = 0;
+  try {
+    for await (const chunk of res.body) {
+      size += chunk.length;
+      if (size > 4096) return null;
+      chunks.push(chunk);
+    }
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'))?.code ?? null;
+  } catch {
+    return null;
+  }
+}
 // Uma conexão do SSE protocolo 3 do consumidor: `consumer` e `delivery_ready` chamam onWork();
 // backlog_full e cursor_behind viram log. Retorna 'ended' quando o fluxo termina (inclusive depois
-// do quadro `closed`, tratado por `closing`) e 'unsupported' quando o servidor recusa o protocolo
-// ou não reconhece o consumidor (400 ou 404). Credencial recusada lança com o status.
+// do quadro `closed`, tratado por `closing`), 'unsupported' quando o servidor recusa o protocolo
+// ou não reconhece o consumidor (400 ou 404) e 'consumer_stopped' quando ele foi parado com o fluxo
+// caído (409 com esse código: definitivo). Credencial recusada lança com o status.
 export async function ledgerStreamOnce(state, { consumerId, fetchFn, signal, report, closing, onWork, provider }) {
   const res = await fetchFn(
     checkOrigin(state.url) + '/api/agent/events?protocol=3&consumer=' + encodeURIComponent(consumerId),
@@ -380,6 +396,7 @@ export async function ledgerStreamOnce(state, { consumerId, fetchFn, signal, rep
     await discard();
     return 'unsupported';
   }
+  if (res.status === 409 && (await refusalCode(res)) === 'consumer_stopped') return 'consumer_stopped';
   if (!res.ok || !res.headers.get('content-type')?.startsWith('text/event-stream')) {
     await discard();
     fail(msg('connector.sse.deliveriesUnavailable'));

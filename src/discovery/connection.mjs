@@ -137,6 +137,7 @@ export function connectionsSection(url) {
       bridge_opt_out: '--visible-license',
       // Os workers do smartme.sh pedem credential quando o schema de claim_turn oferece o campo (1.13.1).
       workers: 'credential',
+      expected_dispatch_seq: true,
       // Claim idempotente (1.13.1): com license credential, o claim_turn repetido pela mesma credencial
       // devolve a execução já assumida (already_claimed), com o mesmo prazo e o mesmo dispatch_seq, sem
       // renovar a licença. O modo token não repete: o token não pode ser reemitido.

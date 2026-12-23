@@ -42,6 +42,7 @@ function codexReceiver({
   getInvitation,
   getResponseRequests,
   getReplies,
+  getActivity,
   now = Date.now,
 }) {
   if (connection != null && !validControlConnection(connection)) fail(msg('connector.codex.controlRequired'));
@@ -78,6 +79,7 @@ function codexReceiver({
       getRoom,
       getResponseRequests,
       getReplies,
+      getActivity,
       now,
       freshIdentity,
     },
@@ -95,6 +97,7 @@ export function codexDelivery({
   getInvitation,
   getResponseRequests,
   getReplies,
+  getActivity,
   onTurnAccepted,
   signal,
   wait = waitForPoll,
@@ -113,6 +116,7 @@ export function codexDelivery({
       getInvitation,
       getResponseRequests,
       getReplies,
+      getActivity,
       now,
     });
   return async notice => {
@@ -191,7 +195,8 @@ function codexConsumerName(threadId) {
 }
 // Receptor Codex do diário: ready() só libera o claim com a conversa ociosa (ativa, os avisos se
 // acumulam no servidor); dispatch revalida o lote, confere a conversa de novo e chama um único
-// turn/start, cujo turn.id é o recibo (runtime_ack). O que não coube ou foi adiado volta à fila.
+// turn/start, cujo turn.id é o recibo (runtime_ack). O que não coube ou foi adiado volta à fila, também
+// quando a chamada fica sem resposta: só os avisos do lote enviado ficam incertos.
 function codexBatchDelivery(options) {
   const { threadId, rpc, principalId, connectorHint, report, onTurnAccepted, presence } = options,
     { receiver, pin } = codexReceiver(options);
@@ -220,14 +225,21 @@ function codexBatchDelivery(options) {
         return { accepted: [], rest: 'not_sent', error_code: skipped.deferred ? 'delivery_deferred' : 'inapplicable' };
       // A conversa pode ter ficado ativa durante a revalidação; a credencial é conferida de novo.
       if ((await threadStatus()) !== 'idle' || delivery.signal.aborted) return deferredAll;
-      if (!(await receiver.freshIdentity())) return deferredAll;
+      const current = await receiver.freshIdentity();
+      if (!current || delivery.signal.aborted) return deferredAll;
+      // Se o escopo ou a rota mudaram durante a leitura, o próximo claim
+      // revalida o lote. Uma resposta já confirmada continua na conexão autora.
+      for (const { delivery: state, room } of ready) {
+        state.roomIdentity = current;
+        if (!deliveryEligible(receiver, state, room)) return deferredAll;
+      }
       const contents = ready.map(({ item, delivery: state, room, notice }) =>
           deliveryContent(state, room, item.delivery_id, notice.params.content),
         ),
         { text, count } = batchDeliveryText(contents, connectorHint, limits.chars),
         sent = ready.slice(0, count),
         connectionPin = pin();
-      delivery.sending();
+      delivery.sending(sent.map(({ item }) => item.delivery_id));
       let started;
       try {
         started = await rpc.request('turn/start', {
@@ -408,6 +420,7 @@ async function codexReceivers({
     getInvitation: invitationId => tool('list_invitations', { invitation_id: invitationId }),
     getResponseRequests: args => tool('list_response_requests', args),
     getReplies: args => tool('list_replies', args),
+    getActivity: args => tool('list_activity', args),
     getRoom: (roomId, { after_id: afterId = 0 } = {}) => tool('get_room', { room_id: roomId, after_id: afterId }),
     onTurnAccepted: (turnId, origin) => {
       if (observation.activity) observation.activity.bindTurn(turnId, origin);

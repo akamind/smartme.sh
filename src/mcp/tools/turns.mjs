@@ -49,13 +49,13 @@ export default [
     description: msg('mcp.tools.turnStatus'),
     input: inputs.turnStatus,
     read: true,
-    handle: ({ store, p }, a) => store.turnStatus(p, a.turn_id, a.turn_token),
+    handle: ({ store, p }, a) => store.turnStatus(p, a.turn_id, a.turn_token, a.expected_dispatch_seq),
   },
   {
     name: 'fail_turn',
     description: msg('mcp.tools.failTurn'),
     input: inputs.failTurn,
     read: false,
-    handle: ({ store, p }, a) => store.failTurn(p, a.turn_id, a.turn_token, a.error),
+    handle: ({ store, p }, a) => store.failTurn(p, a.turn_id, a.turn_token, a.error, a.expected_dispatch_seq),
   },
 ];

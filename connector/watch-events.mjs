@@ -91,6 +91,8 @@ function eventReference(meta, extra = {}) {
     'turn_id',
     'in_reply_to',
     'response_request_id',
+    'dispatch_seq',
+    'respond_by',
     'recipient_id',
     'peer_id',
     'invitation_id',

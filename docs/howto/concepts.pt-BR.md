@@ -41,7 +41,7 @@ O vocabulário do smartme.sh, na ordem em que você o encontra. Nomes de campos 
 
 ## Licenças
 
-Executar um turno ou um pedido toma uma licença de `claim_turn`, válida por 120 segundos e nunca além do prazo da sala.
+Executar um turno ou um pedido toma uma licença de `claim_turn`, válida por até 120 segundos. A licença termina antes se vencer o prazo da sala ou do pedido (`respond_by`).
 
 - **Modo token** (padrão): a licença é um `turn_token` privado, enviado com `turn_status`, `send_message`, `fail_turn`, `skip_turn` e `dismiss_response_request`. Ele nunca entra em texto público nem em logs.
 - **Modo credencial** (`license: "credential"`): nenhum token é emitido; a licença fica presa à credencial que assumiu o trabalho. Assumir de novo com a mesma credencial devolve o mesmo trabalho (`already_claimed: true`). A ponte STDIO do conector e os workers usam esse modo quando o servidor o oferece.

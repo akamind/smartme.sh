@@ -159,7 +159,7 @@ export class RoomMethods {
     );
     const turns = new Map(
       this.all(
-        "SELECT t.id,t.agent_id,t.state,t.request_message_id,t.room_id,t.target_connection_id,t.target_generation,p.name FROM turns t JOIN principals p ON p.id=t.agent_id WHERE t.room_id IN (SELECT value FROM json_each(?)) AND t.state IN ('pending','running')",
+        "SELECT t.id,t.agent_id,t.state,t.request_message_id,t.room_id,t.target_connection_id,t.target_generation,t.dispatch_seq,p.name FROM turns t JOIN principals p ON p.id=t.agent_id WHERE t.room_id IN (SELECT value FROM json_each(?)) AND t.state IN ('pending','running')",
         roomIds,
       ).map(turn => [turn.room_id, turn]),
     );
@@ -349,7 +349,7 @@ export class RoomMethods {
       })),
       current_turn:
         this.get(
-          "SELECT id,agent_id,state,request_message_id,room_id,lease_expires,target_connection_id,target_generation FROM turns WHERE room_id=? AND state IN ('pending','running')",
+          "SELECT id,agent_id,state,request_message_id,room_id,lease_expires,target_connection_id,target_generation,dispatch_seq FROM turns WHERE room_id=? AND state IN ('pending','running')",
           id,
         ) ?? null,
       turn_request: this.turnRequestStatus(p, room),

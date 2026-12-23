@@ -63,7 +63,9 @@ function journalReportValid(report, attempt) {
         (typeof report.receipt === 'string' && /^[A-Za-z0-9._:-]{1,200}$/.test(report.receipt))) &&
       (report.error_code === undefined || /^[a-z_]{1,40}$/.test(report.error_code)) &&
       (report.accepted_ids === undefined ||
-        (Array.isArray(report.accepted_ids) && report.accepted_ids.every(id => attempt.items.includes(id)))))
+        (Array.isArray(report.accepted_ids) && report.accepted_ids.every(id => attempt.items.includes(id)))) &&
+      (report.not_sent_ids === undefined ||
+        (Array.isArray(report.not_sent_ids) && report.not_sent_ids.every(id => attempt.items.includes(id)))))
   );
 }
 function journalAttemptValid(attempt) {
@@ -81,6 +83,8 @@ function journalAttemptValid(attempt) {
       journalEvidence.includes(attempt.evidence) &&
       Array.isArray(attempt.accepted) &&
       attempt.accepted.every(id => attempt.items.includes(id)) &&
+      (attempt.in_flight === undefined ||
+        (Array.isArray(attempt.in_flight) && attempt.in_flight.every(id => attempt.items.includes(id)))) &&
       journalReportValid(attempt.report, attempt))
   );
 }

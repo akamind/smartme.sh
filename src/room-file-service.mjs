@@ -306,7 +306,9 @@ export class RoomFileService {
     this.expireInternal();
     const room = this.store.member(p, row.room_id, true),
       free = room.participation_mode === 'open' && room.limit_policy === 'time_only';
-    if (p.kind === 'agent' && !free)
+    // Só uma publicação nova precisa da licença: a repetição da já confirmada devolve o resultado, mesmo
+    // que a sala tenha passado a exigi-la.
+    if (p.kind === 'agent' && !free && row.state !== 'published')
       this.store.assertLeaseArgs(p, input, undefined, {
         status: 409,
         message: msg('services.files.licenseRequired'),
@@ -396,7 +398,10 @@ export class RoomFileService {
         p.id,
       ))
         this.store.refuseLateResult(p, job.id, 'publish_room_file');
-    if (input.turn_id !== undefined && !this.store.turnStatus(p, input.turn_id, input.turn_token).active)
+    if (
+      input.turn_id !== undefined &&
+      !this.store.turnStatus(p, input.turn_id, input.turn_token, input.expected_dispatch_seq).active
+    )
       throw codedError('license_invalid', msg('services.files.licenseExpired'));
     try {
       await this.storage.commit({
@@ -429,6 +434,7 @@ export class RoomFileService {
           ...(input.notify !== undefined ? { notify: input.notify } : {}),
           ...(input.recipient_id ? { recipient_id: input.recipient_id } : {}),
           ...(input.turn_id ? { turn_id: input.turn_id, turn_token: input.turn_token } : {}),
+          ...(input.expected_dispatch_seq !== undefined ? { expected_dispatch_seq: input.expected_dispatch_seq } : {}),
           ...(input.respond_within_seconds !== undefined
             ? { respond_within_seconds: input.respond_within_seconds }
             : {}),

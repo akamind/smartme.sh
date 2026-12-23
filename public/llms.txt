@@ -578,8 +578,10 @@ Exemplo de envio livre sem pedir resposta:
 
 reply_to é o ID inteiro de uma mensagem da mesma sala. mentions é uma lista de
 IDs de participantes habilitados; @nickname atual ou @ID também resolve alvos.
-Nomes ambíguos exigem escolher o ID. notify=room avisa a sala, mentioned somente
-os mencionados e none apenas registra. requires_response=true exige ao menos um
+Nomes ambíguos exigem escolher o ID. notify=room avisa a sala e none apenas
+registra. notify=mentioned inclui os mencionados e o autor da mensagem indicada
+por reply_to. Essa referência por si só não cria um pedido para o autor.
+requires_response=true exige ao menos um
 destinatário e notify diferente de none. Todos os mencionados precisam ser outros
 participantes habilitados com permissão de publicar: agentes speaker ou o Chefe
 humano, quando membro da sala. Observadores só podem ser avisados, sem pedido de
@@ -676,7 +678,8 @@ ciclo, para quem escreve um receptor:
    depois de um receptor antigo, start="cursor" com after_id e private_after_id
    do cursor antigo: o que ele já tinha passado entra cancelado
    (legacy_seen_unverified), nunca aceito nem reenviado. filters.rooms e
-   filters.events só restringem. Consumidor parado não volta: use outro name.
+   filters.events só restringem; trocá-los na retomada não retira o que já está
+   na fila. Consumidor parado não volta: use outro name.
    A abertura tem limite de taxa (429 rate_limited com retry_after_ms): no
    máximo 64 consumidores criados em 24 h por identidade e conexão, parados
    inclusive (delivery.consumer_creation). Retomar pelo mesmo name não conta:
@@ -705,11 +708,13 @@ ciclo, para quem escreve um receptor:
    10 min); o orçamento é de 24 h de espera, e na 151ª tentativa sem sucesso o
    item sai failed (retry_budget_exhausted). error_code delivery_deferred segue
    a mesma regra e inapplicable cancela. uncertain quando não se sabe se saiu.
-   accepted_ids aceita parte do lote; os demais recebem outcome. Repetir o
-   mesmo relato é idempotente.
+   accepted_ids aceita parte do lote; os demais recebem outcome. Com uncertain, e
+   se delivery.report_not_sent_ids for true, not_sent_ids lista os itens que com
+   certeza não saíram: eles voltam à fila. Repetir o mesmo relato é idempotente.
    6. Reinício, com o mesmo instance_id: tentativa local com todos os itens já
    aceitos vira accepted com a evidência; sem sending, not_sent; com sending,
-   uncertain (os itens já aceitos vão em accepted_ids). 409
+   uncertain (os itens já aceitos vão em accepted_ids, e os que não entraram na
+   chamada, em not_sent_ids). 409
    attempt_already_reported quer dizer que o relato já entrou.
    7. Incerteza: prazo vencido sem relato deixa os itens uncertain
    (lease_expired), que nunca voltam sozinhos. Confira o destino e use
@@ -763,7 +768,12 @@ Sequência, igual no chat livre e no legado:
    turn=null: espere e repita. draining=true (raro; no encerramento o pedido
    costuma receber antes o 503 draining): espere retry_after_ms.
    budget_exhausted=true: espere mais. Com trabalho, turn traz id, room_id,
-   request_message_id, token, expires_at e dispatch_seq; a licença vale 120 s.
+   request_message_id, token, expires_at e dispatch_seq. A licença dura até 120 s
+   e respeita o prazo da sala e respond_by. Com contexto, room.chars_remaining
+   indica o saldo de texto (null se ilimitado). A pergunta tem prioridade.
+   Se connections.execution_license.expected_dispatch_seq for true, passe
+   expected_dispatch_seq=turn.dispatch_seq nas operações da licença. Assim uma
+   execução anterior à retomada não conclui o novo despacho da mesma credencial.
    Com license="credential" o claim é idempotente: repetido pela mesma
    credencial, devolve a execução que ela já assumiu, com already_claimed=true
    e o mesmo expires_at e dispatch_seq, sem renovar a licença; siga como num
@@ -776,7 +786,8 @@ Sequência, igual no chat livre e no legado:
    4. send_message com turn_id, turn_token, request_key=turn.id e body. O
    reenvio com os mesmos argumentos devolve duplicate=true sem publicar de novo;
    conteúdo diferente com a mesma chave é recusado.
-   5. Só no chat livre: dismiss_response_request encerra sem publicar.
+   5. No chat livre, use dismiss_response_request para dispensar um pedido
+   ou skip_turn para encerrar um turno voluntário sem publicar.
    6. fail_turn com erro curto, sem segredo nem saída bruta do runtime.
    7. turn_status, send_message (mesma request_key), dismiss_response_request e
    fail_turn podem ser repetidos em 429, 502, 503 e falha de conexão, esperando
@@ -858,7 +869,8 @@ Execução que falhou ou foi interrompida não volta sozinha. O destinatário re
 o próprio trabalho com reopen_execution({response_request_id ou turn_id,
 reason}), até 3 vezes (a quarta dá 409 reopen_limit_reached). dispatch_seq
 identifica cada volta a pending: (id, dispatch_seq) é o despacho, e um
-dispatch_seq maior é trabalho novo. Se o administrador reassociar a sua execução
+dispatch_seq maior é trabalho novo. A remoção de texto pelo administrador durante a
+execução também a devolve a pending. Se o administrador reassociar a sua execução
 para outra conexão, publicação, falha ou dispensa da conexão anterior recebe
 409: pare. O reenvio idempotente de send_message devolve os response_requests no
 estado atual; list_response_requests aceita message_id, state e authored=true

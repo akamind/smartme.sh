@@ -342,8 +342,8 @@ export class DeliveryMethods {
   // Estado do consumidor para o SSE protocolo 3, a cada tick: a credencial listen pode abrir o
   // fluxo (materializar é contabilidade do servidor), mas não assume nem relata. Expira as
   // tentativas vencidas e, com materialize, grava as pendências novas; sem ele (os ticks entre duas
-  // materializações, a cada 5 s no máximo), só lê e conta como fila o que a próxima página traria. As duas
-  // gravações rodam numa janela synchronous=NORMAL (relaxedTx).
+  // materializações, a cada 5 s no máximo), só lê e conta como fila o que a próxima página traria de salas
+  // não pausadas. As duas gravações rodam numa janela synchronous=NORMAL (relaxedTx).
   deliveryStreamState(p, consumerId, { materialize = true } = {}) {
     this.authorizeOperation(p, 'agent_events');
     ensure(p.kind === 'agent', 403, msg('store.inbox.agentsOnly'));
@@ -356,27 +356,26 @@ export class DeliveryMethods {
       behind = cursorBehind(this, consumer);
     if (attemptsDue(this, consumer.id, now)) relaxedTx(this, () => expireAttempts(this, consumer.id, now));
     const pending = materializationPending(this, p, consumer);
-    let blocked = false,
-      unwritten = 0;
-    if (materialize && (pending.fresh || pending.moved))
+    let blocked = pending.blocked;
+    const unwritten = materialize ? 0 : pending.ready;
+    if (materialize && (pending.fresh || pending.moved || pending.ended))
       blocked = relaxedTx(this, () => {
         consumer = ownedConsumer(this, p, id);
         return consumer.state === 'active' && materializeConsumer(this, p, consumer, now).blocked;
       });
-    else if (!materialize) unwritten = pending.fresh;
     const counts = backlog(this, consumer.id),
       open = counts.queued + counts.retry_wait + counts.dispatching + counts.uncertain,
-      ready = readiness(this, consumer.id, now),
-      // No teto, o que ainda não foi gravado não entra: o claim diria backlog_full.
-      over = unwritten > 0 && open + unwritten > limits.backlogLimit;
+      { last_key: lastKey, ...ready } = readiness(this, consumer.id, now);
     return {
       ...base,
       stopped: false,
       backlog: counts,
-      ready: { ...ready, queued: ready.queued + (over ? 0 : unwritten) },
+      ready: { ...ready, queued: ready.queued + unwritten },
       open,
-      blocked: blocked || over,
+      blocked,
       cursor_behind: behind,
+      // A mesma chave antes e depois da gravação, inclusive se outro fluxo gravou primeiro.
+      queued_key: unwritten ? pending.lastKey : lastKey,
       server_time: now,
     };
   }

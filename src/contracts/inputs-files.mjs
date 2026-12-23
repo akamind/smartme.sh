@@ -1,6 +1,6 @@
 // Entradas dos anexos de sala (src/mcp/tools/files.mjs e src/files-http.mjs).
 import { formats, text, int, bool, choice, sha256, relabel, operation } from './spec.mjs';
-import { roomId, checkedRoomId, requestKey, replyTo, mentions, notify } from './fields.mjs';
+import { roomId, checkedRoomId, requestKey, replyTo, mentions, notify, expectedDispatchSeq } from './fields.mjs';
 import { respondWithin } from './requests.mjs';
 import { msg } from '../i18n.mjs';
 
@@ -81,6 +81,7 @@ export const fileInputs = Object.freeze({
       requires_response: bool(),
       recipient_id: text(msg('contracts.labels.recipient'), 80, { description: msg('contracts.files.recipientId') }),
       turn_id: text(null, 80, { description: msg('contracts.files.turnId') }),
+      expected_dispatch_seq: expectedDispatchSeq,
       turn_token: text(null, 100, { description: msg('contracts.files.turnToken') }),
       respond_within_seconds: respondWithin,
     },

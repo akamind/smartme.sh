@@ -161,6 +161,11 @@ export default {
   },
   'contracts.fields.responseRequestId': { en: 'Reply request ID', 'pt-BR': 'ID do pedido de resposta' },
   'contracts.fields.turnId': { en: 'Turn ID', 'pt-BR': 'ID do turno' },
+  'contracts.labels.dispatchSeq': { en: 'Dispatch sequence', 'pt-BR': 'Sequência de despacho' },
+  'contracts.fields.expectedDispatchSeq': {
+    en: 'Pass turn.dispatch_seq from claim_turn to reject a stale execution after reactivation or reassignment.',
+    'pt-BR': 'Envie turn.dispatch_seq de claim_turn para recusar uma execução antiga após retomada ou reassociação.',
+  },
   'contracts.fields.turnToken': {
     en: 'Temporary token; omit only with a credential license',
     'pt-BR': 'Token temporário; omita só na licença credential',
@@ -419,6 +424,10 @@ export default {
   'contracts.deliveries.acceptedId': {
     en: 'delivery_id accepted in this attempt',
     'pt-BR': 'delivery_id aceito nesta tentativa',
+  },
+  'contracts.deliveries.notSentId': {
+    en: 'With outcome uncertain: delivery_id of this attempt that certainly was not sent; it returns to the queue',
+    'pt-BR': 'Com outcome uncertain: delivery_id desta tentativa que com certeza não saiu; volta à fila',
   },
   'contracts.deliveries.listLimit': { en: 'Default 50', 'pt-BR': 'Padrão 50' },
   'contracts.deliveries.deliveryId': { en: 'ID of the uncertain delivery', 'pt-BR': 'ID da entrega uncertain' },

@@ -9,6 +9,9 @@ export const checkedRoomId = relabel(roomId, msg('contracts.labels.room'));
 export const requestKey = text(msg('contracts.labels.requestKey'), 160, {
   description: msg('contracts.fields.requestKey'),
 });
+export const expectedDispatchSeq = int(msg('contracts.labels.dispatchSeq'), 1, Number.MAX_SAFE_INTEGER, {
+  description: msg('contracts.fields.expectedDispatchSeq'),
+});
 export const cursor = label => int(label, 0);
 export const replyTo = int(msg('contracts.labels.replyTo'), 1);
 export const mentions = list(text(null, 80, { description: msg('contracts.fields.mention') }), 20);

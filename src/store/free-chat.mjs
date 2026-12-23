@@ -122,7 +122,11 @@ function executionReply(store, p, id, input, replyTo) {
           p.id,
         );
   const token = lease ?? legacy;
-  if (!(token && store.leaseHeld(p, token, input.turn_token) && token.lease_expires > store.clock()))
+  if (!(
+    token &&
+    store.leaseHeld(p, token, input.turn_token, input.expected_dispatch_seq) &&
+    token.lease_expires > store.clock()
+  ))
     throw codedError('license_invalid', msg('store.freeChat.leaseInvalid'));
   store.connections.assertJob(p, token, 'license_invalid');
   const requested = lease?.message_id ?? legacy.request_message_id;
@@ -150,8 +154,8 @@ function assertReplyTarget(store, p, id, effectiveReply) {
   );
   for (const bound of replyJobs(store, p, id, effectiveReply)) store.connections.assertJob(p, bound, 'license_invalid');
 }
-// Grava a mensagem (recipient_id só quando o pedido de resposta tem uma única menção) e a conexão
-// do autor; devolve o ID.
+// Grava a mensagem (recipient_id só quando o pedido de resposta tem uma única menção), a conexão do
+// autor e o destino do aviso de resposta; devolve o ID.
 function insertFreeMessage(store, p, id, input, draft, mentionIds, effectiveReply, now) {
   const { key, body, kind, wantsReply, notify, review, fingerprint } = draft;
   const inserted = store.run(
@@ -180,6 +184,9 @@ function insertFreeMessage(store, p, id, input, draft, mentionIds, effectiveRepl
       p.connection_generation,
       messageId,
     );
+  store.connections.bindReply({ id: messageId, roomId: id, authorId: p.id, replyTo: effectiveReply }, author =>
+    mentionIds.includes(author),
+  );
   return messageId;
 }
 // A resposta encerra os pedidos e turnos deste participante ainda abertos para a mensagem respondida.

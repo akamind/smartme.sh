@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 import { Store } from '../src/store.mjs';
 import { createHandler } from '../src/http.mjs';
 import { createRoomFileService } from '../src/room-file-service.mjs';
+import { inputs } from '../src/contracts.mjs';
 import { uploadFile, downloadFile, callTool, requestJson } from '../public/client.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -132,6 +133,102 @@ test('stage-only fica invisível e a mesma chave publica após queda de ACK de b
   assert.equal(published.file.id, staged.upload.file_id);
   assert.equal(f.store.get('SELECT COUNT(*) AS n FROM room_uploads').n, 1);
   assert.equal(f.store.get('SELECT COUNT(*) AS n FROM messages').n, 1);
+});
+
+test('publicação leva o prazo do pedido e o despacho da licença: resultado antigo é recusado', async t => {
+  const f = await fixture(t),
+    source = join(f.directory, 'relatorio.txt');
+  await writeFile(source, 'conteúdo');
+  const asked = await uploadFile(
+    f.a.state,
+    {
+      room_id: f.room.id,
+      path: source,
+      request_key: 'com-prazo',
+      requires_response: true,
+      mentions: [f.b.p.id],
+      respond_within_seconds: 60,
+    },
+    { fetchFn: f.network },
+  );
+  const request = f.store.get('SELECT * FROM response_requests WHERE message_id=?', asked.message_id);
+  assert.equal(request.respond_by - request.created_at, 60000);
+  const { turn } = await f.tool(f.b, 'claim_turn', { license: 'credential' });
+  assert.equal(turn.id, request.id);
+  const answer = {
+    room_id: f.room.id,
+    path: source,
+    request_key: 'resposta',
+    turn_id: turn.id,
+    reply_to: asked.message_id,
+  };
+  await assert.rejects(
+    uploadFile(f.b.state, { ...answer, expected_dispatch_seq: turn.dispatch_seq + 1 }, { fetchFn: f.network }),
+    { code: 'license_invalid' },
+  );
+  assert.equal(f.store.get('SELECT COUNT(*) AS n FROM messages').n, 1);
+  const published = await uploadFile(
+    f.b.state,
+    { ...answer, expected_dispatch_seq: turn.dispatch_seq },
+    { fetchFn: f.network },
+  );
+  assert.equal(published.upload.state, 'published');
+});
+
+test('uploadFile repassa o tipo e o vínculo de versão que begin_file_upload aceita', async t => {
+  const f = await fixture(t),
+    source = join(f.directory, 'versao.txt');
+  await writeFile(source, 'conteúdo');
+  const upload = extra =>
+    uploadFile(
+      f.a.state,
+      { room_id: f.room.id, path: source, request_key: randomUUID(), ...extra },
+      { fetchFn: f.network, request: f.request },
+    );
+  const first = await upload({}),
+    second = await upload({ media_type: 'text/plain', replaces_file_id: first.file.id });
+  const { file } = f.files.getFile(f.a.p, second.file.id);
+  assert.deepEqual([file.media_type, file.replaces_file_id], ['text/plain', first.file.id]);
+  // Todo campo da reserva sai no envio: os calculados pelo conector e os informados por quem chama.
+  let sent;
+  const request = (_state, _path, { data }) => {
+    sent = data.params.arguments;
+    throw Object.assign(new Error('interrompido pelo teste'), { status: 400 });
+  };
+  const values = { name: 'n.txt', description: 'd', version: 'v', media_type: 'text/plain', replaces_file_id: 'x' };
+  await assert.rejects(
+    uploadFile(
+      f.a.state,
+      { ...values, room_id: f.room.id, path: source, request_key: 'reserva' },
+      { fetchFn: f.network, request },
+    ),
+    /interrompido pelo teste/,
+  );
+  assert.deepEqual(Object.keys(sent).sort(), Object.keys(inputs.beginFileUpload.fields).sort());
+  for (const [key, value] of Object.entries(values)) assert.equal(sent[key], value, key);
+});
+
+test('uploadFile repassa todos os campos do contrato de publish_room_file', async t => {
+  const f = await fixture(t),
+    source = join(f.directory, 'campos.txt');
+  await writeFile(source, 'conteúdo');
+  const fields = Object.keys(inputs.publishRoomFile.fields).filter(key => !['upload_id', 'request_key'].includes(key));
+  let sent;
+  const request = (state, path, options) => {
+    if (options.data?.params?.name !== 'publish_room_file') return f.request(state, path, options);
+    sent = options.data.params.arguments;
+    throw Object.assign(new Error('interrompido pelo teste'), { status: 400 });
+  };
+  const values = Object.fromEntries(fields.map(key => [key, 'valor de ' + key]));
+  await assert.rejects(
+    uploadFile(
+      f.a.state,
+      { ...values, room_id: f.room.id, path: source, request_key: 'campos' },
+      { fetchFn: f.network, request },
+    ),
+    /interrompido pelo teste/,
+  );
+  for (const key of fields) assert.equal(sent[key], values[key], key + ' não chegou ao servidor');
 });
 
 test('download não sobrescreve arquivo/symlink, remove temporário em hash inválido e recusa URL de outro host', async t => {
@@ -492,4 +589,25 @@ test('CLI: recibo de upload-file e download-file com DEL e C1 escapados (SEG-113
   ]);
   assert.doesNotMatch(downloaded.stdout, /[\u007f-\u009f]/u);
   assert.equal(JSON.parse(downloaded.stdout).file.description, description);
+});
+
+test('repetir uma publicação já confirmada devolve o mesmo arquivo depois que a sala passa a exigir licença', async t => {
+  const f = await fixture(t),
+    source = join(f.directory, 'repetida.txt');
+  await writeFile(source, 'conteúdo');
+  const receipt = await uploadFile(
+    f.a.state,
+    { room_id: f.room.id, path: source, request_key: 'repetida', publish: false },
+    { fetchFn: f.network, request: f.request },
+  );
+  const input = { upload_id: receipt.upload.id, request_key: 'publicar', body: 'Entrega confirmada' };
+  const { file } = await f.files.publish(f.a.p, input);
+  f.store.configureRoom(f.admin, f.room.id, { limit_policy: 'bounded' });
+  const again = await f.files.publish(f.a.p, input);
+  assert.deepEqual([again.duplicate, again.file.id], [true, file.id]);
+  // Outro conteúdo, outra chave ou quem perdeu a sala continuam recusados.
+  for (const change of [{ body: 'Outro texto' }, { request_key: 'outra' }])
+    await assert.rejects(f.files.publish(f.a.p, { ...input, ...change }), { status: 409 });
+  f.store.setMember(f.admin, f.room.id, f.a.p.id, 'removed');
+  await assert.rejects(f.files.publish(f.a.p, input), { status: 404 });
 });

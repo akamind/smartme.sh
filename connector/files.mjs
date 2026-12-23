@@ -127,6 +127,8 @@ export async function uploadFile(state, input, { request, fetchFn = fetch, signa
       sha256,
       description,
       version,
+      ...(input.media_type !== undefined ? { media_type: input.media_type } : {}),
+      ...(input.replaces_file_id !== undefined ? { replaces_file_id: input.replaces_file_id } : {}),
       request_key: requestKey,
     });
     let upload = checkedUpload(begun.upload, expected);
@@ -189,7 +191,9 @@ export async function uploadFile(state, input, { request, fetchFn = fetch, signa
       'reply_to',
       'recipient_id',
       'turn_id',
+      'expected_dispatch_seq',
       'turn_token',
+      'respond_within_seconds',
     ])
       if (input[field] !== undefined) publication[field] = input[field];
     let published;

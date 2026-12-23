@@ -55,7 +55,7 @@ function patterned(tools) {
   return out.sort();
 }
 
-test('tools/list publica pattern exatamente nos 7 campos da etapa 2b, nos 12 do diário da 1.13 e na versão de arquivo', async t => {
+test('tools/list publica pattern exatamente nos 7 campos da etapa 2b, nos 13 do diário e na versão de arquivo', async t => {
   const f = await fixture(t),
     { tools } = await f.rpc('tools/list');
   assert.deepEqual(patterned(tools), [
@@ -71,6 +71,7 @@ test('tools/list publica pattern exatamente nos 7 campos da etapa 2b, nos 12 do 
     'report_delivery_attempt.accepted_ids[]',
     'report_delivery_attempt.attempt_id',
     'report_delivery_attempt.instance_id',
+    'report_delivery_attempt.not_sent_ids[]',
     'report_delivery_attempt.receipt',
     'resolve_delivery.delivery_id',
     'resolve_delivery.receipt',

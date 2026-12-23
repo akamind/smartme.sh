@@ -236,6 +236,8 @@ const addedTables = [
   'file_fetches',
   // 1.22: convite pré-aprovado (passo idempotente da v11).
   'join_invites',
+  // 1.40: destino das respostas (passo idempotente da v11).
+  'reply_targets',
   'request_outcomes',
   'retention_marks',
 ];

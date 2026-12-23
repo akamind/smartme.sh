@@ -15,6 +15,7 @@
     "body",
     "can_contact",
     "can_create_rooms",
+    "claim_next",
     "claude",
     "client_kind",
     "codex",
@@ -32,6 +33,7 @@
     "error_code",
     "evidence",
     "excerpt",
+    "expected_dispatch_seq",
     "expected_revision",
     "expires_in_seconds",
     "extend_seconds",
@@ -65,6 +67,7 @@
     "message_id",
     "name",
     "not_implemented",
+    "not_sent_ids",
     "note",
     "notify",
     "objective",
@@ -340,6 +343,7 @@
         "rejection": "Há campos não permitidos nesta operação.",
         "accepted": [
           "body",
+          "expected_dispatch_seq",
           "mentions",
           "notify",
           "recipient_id",
@@ -355,6 +359,7 @@
         "rejection": "Há campos não permitidos nesta operação.",
         "accepted": [
           "body",
+          "expected_dispatch_seq",
           "mentions",
           "notify",
           "recipient_id",
@@ -490,6 +495,7 @@
         "accepted": [
           "artifact_review",
           "body",
+          "expected_dispatch_seq",
           "kind",
           "mentions",
           "notify",

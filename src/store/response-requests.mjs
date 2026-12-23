@@ -142,6 +142,8 @@ export class ResponseRequestMethods {
     this.authorizeOperation(p, 'dismiss_response_request');
     const id = readInput(dismissShape.response_request_id, input.response_request_id),
       reason = input.reason === undefined ? null : readInput(dismissShape.reason, input.reason);
+    if (input.expected_dispatch_seq !== undefined)
+      readInput(dismissShape.expected_dispatch_seq, input.expected_dispatch_seq);
     if (reason !== null) this.guardContent(p, { reason });
     this.sweep();
     this.refuseLateResult(p, id, 'dismiss_response_request');
@@ -151,11 +153,19 @@ export class ResponseRequestMethods {
       ensure(request, 404, requestNotFound);
       this.member(p, request.room_id);
       this.connections.assertJob(p, request, 'license_invalid');
-      if (request.state === 'dismissed') return { dismissed: true, duplicate: true };
+      // Cancelado, vencido ou de sala encerrada: não foi esta dispensa que o encerrou. Sem outcome_code
+      // (dispensa anterior à 1.13), segue como repetição.
+      if (request.state === 'dismissed')
+        return (request.outcome_code ?? 'dismissed') === 'dismissed'
+          ? { dismissed: true, duplicate: true }
+          : { dismissed: false, state: request.state, outcome_code: request.outcome_code };
       if (request.state === 'resolved') return { dismissed: false, state: 'resolved' };
       if (
-        request.execution_state === 'running' &&
-        !(this.leaseHeld(p, request, input.turn_token) && request.lease_expires > this.clock())
+        (request.execution_state === 'running' || input.expected_dispatch_seq !== undefined) &&
+        !(
+          this.leaseHeld(p, request, input.turn_token, input.expected_dispatch_seq) &&
+          request.lease_expires > this.clock()
+        )
       )
         throw codedError('license_invalid', msg('store.responseRequests.leaseRequired'));
       this.run(
